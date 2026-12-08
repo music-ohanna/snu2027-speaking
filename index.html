@@ -114,8 +114,39 @@ td a{white-space:nowrap;margin-right:8px}
 code{background:var(--ind2);padding:2px 6px;border-radius:4px;font-family:inherit}
 .note{font-size:14px;color:var(--mute)}
 footer{padding:28px max(5vw,16px) 48px;max-width:860px;margin:0 auto;font-size:14px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.seg button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--ind2);color:var(--ink);cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ind);border-color:var(--ind);color:#fff}
+.wc{border:1px solid var(--line);border-left:4px solid var(--ver);border-radius:10px;background:var(--card);padding:0 16px 12px;margin:10px 0}
+.wc.done{border-left-color:var(--ok)}
+.wh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:12px 0 6px}
+.wh b{font-size:17px}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ver);color:#fff}
+.wc.done .badge{background:var(--ok)}
+.wd{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 10px;margin:10px 0 0;font-size:15px}
+.wd dt{color:var(--mute);font-size:13px;padding-top:3px}
+.wd dd{margin:0}
+.wd ul{margin:0;padding-left:18px}
+.wd textarea,.wbak textarea{width:100%;font:15px/1.5 inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:48px}
+.mw{display:inline-block;color:#fff;background:var(--ver);border-radius:3px;padding:0 5px;margin:1px 3px 1px 0;font-weight:500}
+.saidx{color:var(--mute)}
+.wbak{margin-top:18px}
+.vcard{border:2px solid var(--ind);border-radius:12px;background:var(--card);overflow:hidden;margin:14px 0}
+.vthumb{display:block;position:relative;aspect-ratio:16/9;background:var(--ind2)}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vthumb .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:#000a;display:grid;place-items:center}
+.vthumb .play svg{width:26px;height:26px;fill:#fff}
+.vbody{padding:14px 16px 16px}
+.vbody .vt{font-size:18px;font-weight:700;line-height:1.35;margin:4px 0}
+.vtask{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--ind2);font-size:15px}
+.vlist summary::after{content:"열기"}
+.vrow{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.vrow .st{font-size:13px;color:var(--mute)}
+.vrow .st.ok{color:var(--ok);font-weight:500}
+.vrow a{text-decoration:none}
+.wbak summary::after{content:"열기"}
 @media(max-width:760px){.top .in{grid-template-columns:minmax(0,1fr)}.dd{order:3}}
-@media(max-width:600px){.week{grid-template-columns:minmax(0,1fr);gap:4px}.cell small{font-size:10px}table{font-size:13px}th,td{padding:6px 4px}.bub{max-width:96%}}
+@media(max-width:600px){.wd{grid-template-columns:minmax(0,1fr);gap:2px}.wd dd{margin-bottom:6px}.week{grid-template-columns:minmax(0,1fr);gap:4px}.cell small{font-size:10px}table{font-size:13px}th,td{padding:6px 4px}.bub{max-width:96%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -135,7 +166,7 @@ footer{padding:28px max(5vw,16px) 48px;max-width:860px;margin:0 auto;font-size:1
 </header>
 
 <nav class="scroll" aria-label="섹션">
- <a href="#plan">계획</a><a href="#pitch">포스터 설명</a><a href="#qa">예상 질문</a><a href="#dinner">환영 만찬</a><a href="#free">프리토킹</a><a href="#mine">내 문장</a><a href="#rescue">위기 탈출</a><a href="#terms">발음·사전</a><a href="#video">영상 활용</a>
+ <a href="#plan">계획</a><a href="#pitch">포스터 설명</a><a href="#qa">예상 질문</a><a href="#dinner">환영 만찬</a><a href="#free">프리토킹</a><a href="#wrong">오답노트</a><a href="#mine">내 문장</a><a href="#rescue">위기 탈출</a><a href="#terms">발음·사전</a><a href="#video">영상 활용</a>
 </nav>
 <div class="set">
  <label>한나 목소리 <select id="voice"></select><button class="ic" id="tryH" aria-label="한나 목소리 들어 보기">▶</button></label>
@@ -203,6 +234,19 @@ footer{padding:28px max(5vw,16px) 48px;max-width:860px;margin:0 auto;font-size:1
  <div id="aiOff" class="box off"><p style="padding-top:12px">번역·분석·롤플레이는 Claude 안에서 이 연습장을 열었을 때만 돼요. 여기서는 아래 버튼으로 문장을 복사해 Claude 앱에 붙여 넣으세요.</p><div class="free"><textarea id="cpIn" placeholder="하고 싶은 말을 한국어로 쓰세요."></textarea></div><div class="row" style="padding-bottom:12px"><button class="btn" id="cpGo">Claude에 물어볼 문장 복사</button><span class="small" id="cpMsg"></span></div></div>
 </section>
 
+<section id="wrong">
+ <h2>오답노트</h2>
+ <p class="lead">따라 말하기에서 빠진 단어가 나온 문장은 여기에 저절로 들어와요. 다시 말해서 두 번 연속 다 맞으면 '졸업'으로 옮겨져요. 소리 내서 외우지 못한 문장은 연습 칸의 '오답노트에 넣기'로 직접 넣으세요.</p>
+ <div class="seg" role="group" aria-label="오답 보기"><button data-wf="left" aria-pressed="true">남은 문장 <span id="wcL">0</span></button><button data-wf="done" aria-pressed="false">졸업 <span id="wcD">0</span></button><button data-wf="all" aria-pressed="false">전체</button></div>
+ <div id="wrongList"></div>
+ <details class="wbak"><summary><span>다른 기기로 옮기기 <span class="ko">오답노트는 기기마다 따로 저장돼요. 노트북과 폰을 맞추려면 여기서 옮기세요.</span></span></summary>
+  <div class="row"><button class="btn alt" id="wExp">이 기기 오답노트 복사</button><span class="small" id="wMsg"></span></div>
+  <p class="small" style="margin-top:10px">다른 기기에서 복사한 내용을 붙여 넣고 '합치기'를 누르세요. 같은 문장은 기록이 더 많은 쪽을 남겨요.</p>
+  <textarea id="wImp" aria-label="붙여 넣을 오답노트"></textarea>
+  <div class="row" style="padding-bottom:8px"><button class="btn alt" id="wMerge">합치기</button></div>
+ </details>
+</section>
+
 <section id="mine">
  <h2>내 문장</h2>
  <p class="lead">프리토킹에서 저장한 문장과, 유튜브나 책에서 마음에 든 표현을 여기에 모아요. 이 기기에만 저장돼요.</p>
@@ -224,7 +268,10 @@ footer{padding:28px max(5vw,16px) 48px;max-width:860px;margin:0 auto;font-size:1
 
 <section id="video">
  <h2>영상으로 표현 늘리기</h2>
- <p class="lead">한 주에 영상 두 개면 충분해요. 하나는 학회 발표, 하나는 학회 네트워킹이나 저녁 대화예요. 영어가 모국어가 아닌 연구자의 발표를 일부러 섞어 들으면 1월 8일에 듣게 될 영어와 가까워요.</p>
+ <p class="lead">하루에 한 편씩 추천해요. 다 보고 '다 봤어요'를 누르면 다음 영상으로 바뀌어요. 안 보고 하루가 지나면 다음 날은 다른 영상이 나오고, 못 본 영상은 아래 목록에 남아요. 주제는 연습 계획을 따라 포스터 설명, 질문 받기, 만찬 대화 순서로 가요.</p>
+ <div class="vcard" id="vToday"></div>
+ <details class="vlist"><summary><span>지난 영상 <span class="ko" id="vSum"></span></span></summary><div id="vPast"></div></details>
+ <h3>스스로 찾아볼 때</h3>
  <div class="box">
   <div class="ln"><span></span><div><b>검색어</b><div class="ko">poster presentation tips · how to present a research poster · ISME conference presentation · conference networking small talk · academic dinner conversation English</div></div></div>
   <div class="ln"><span></span><div><b>보는 법</b><div class="ko">유튜브의 '스크립트 표시'를 켜고, 내가 쓸 수 있을 만한 문장 세 개를 골라 위의 '내 문장'에 넣어요. 영상 문장을 그대로 외우기보다 내 연구에 맞게 단어만 바꿔 쓰세요.</div></div></div>
@@ -467,9 +514,10 @@ const compare=(target,said)=>{
  const okA=new Array(n).fill(false),okB=new Array(m).fill(false);let i=0,j=0;
  while(i<n&&j<m){if(a[i]===b[j]){okA[i]=okB[j]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
  const shown=target.split(/\s+/);let k=0;
- const html=shown.map(w=>{const ws=words(w);if(!ws.length)return esc(w);const ok=ws.map(()=>okA[k++]).every(Boolean);return '<span class="w '+(ok?'ok':'miss')+'">'+esc(w)+'</span>'}).join(' ');
+ const miss=[];
+ const html=shown.map(w=>{const ws=words(w);if(!ws.length)return esc(w);const ok=ws.map(()=>okA[k++]).every(Boolean);if(!ok)miss.push(w.replace(/^[^\w']+|[^\w']+$/g,''));return '<span class="w '+(ok?'ok':'miss')+'">'+esc(w)+'</span>'}).join(' ');
  const extra=b.filter((w,x)=>!okB[x]);
- return {html,hit:okA.filter(Boolean).length,n,extra};
+ return {html,hit:okA.filter(Boolean).length,n,extra,miss};
 };
 
 /* practice panel */
@@ -478,9 +526,12 @@ document.addEventListener('click',e=>{
  const p=e.target.closest('[data-prac]');
  if(p){
   const host=p.closest('.ln').children[1];let pan=host.querySelector(':scope>.prac');
-  if(!pan){pan=document.createElement('div');pan.className='prac';pan.innerHTML='<textarea aria-label="내가 말한 문장" placeholder="마이크로 말하거나, 키보드 마이크로 입력하세요."></textarea><div class="row"><button class="ic mic" aria-label="말하기 시작/멈춤">'+ico.mic+'</button><button class="btn alt cmp">비교하기</button><button class="btn alt ai'+(C.sample?'':' off')+'">Claude 분석</button></div><div class="res"></div>';host.appendChild(pan);
+  if(!pan){pan=document.createElement('div');pan.className='prac';pan.innerHTML='<textarea aria-label="내가 말한 문장" placeholder="마이크로 말하거나, 키보드 마이크로 입력하세요."></textarea><div class="row"><button class="ic mic" aria-label="말하기 시작/멈춤">'+ico.mic+'</button><button class="btn alt cmp">비교하기</button><button class="btn alt ai'+(C.sample?'':' off')+'">Claude 분석</button><button class="btn alt wadd">오답노트에 넣기</button></div><div class="res"></div>';host.appendChild(pan);
    const ta=pan.querySelector('textarea'),res=pan.querySelector('.res'),target=p.dataset.prac;
-   const run=()=>{if(!ta.value.trim())return;const r=compare(target,ta.value);res.innerHTML='<div>'+r.html+'</div><div class="small">목표 문장의 단어 '+r.hit+'/'+r.n+'개가 받아쓰기에 나왔어요.'+(r.extra.length?' 다르게 들린 말: '+esc(r.extra.join(', ')):'')+'</div>'};
+   const koEl=host.querySelector(':scope>.ko'),ko=koEl?koEl.textContent:'';
+   let lastSaid='';
+   const run=()=>{const said=ta.value.trim();if(!said)return;const r=compare(target,said);let note='';if(said!==lastSaid){lastSaid=said;note=logTry(target,ko,r,said,pan)}res.innerHTML='<div>'+r.html+'</div><div class="small">목표 문장의 단어 '+r.hit+'/'+r.n+'개가 받아쓰기에 나왔어요.'+(r.extra.length?' 다르게 들린 말: '+esc(r.extra.join(', ')):'')+(note?' <b>'+esc(note)+'</b>':'')+'</div>'};
+   pan.querySelector('.wadd').addEventListener('click',ev=>{addWrong(target,ko,ta.value.trim());ev.currentTarget.textContent='넣었어요';ev.currentTarget.disabled=true});
    pan.querySelector('.ic').addEventListener('click',ev=>listen(ev.currentTarget,ta,run));
    pan.querySelector('.cmp').addEventListener('click',run);
    pan.querySelector('.ai').addEventListener('click',ev=>analyze(target,ta.value,res,ev.currentTarget));
@@ -502,6 +553,7 @@ const analyze=async(target,said,res,btn)=>{
   let h='<b>'+esc(v.summary_ko||'')+'</b>';
   if(Array.isArray(v.words)&&v.words.length)h+='<ul style="margin:6px 0;padding-left:20px">'+v.words.map(w=>'<li><b>'+esc(w.target)+'</b>'+(w.heard?' → "'+esc(w.heard)+'"':'')+' · '+esc(w.tip_ko)+'</li>').join('')+'</ul>';
   if(v.natural)h+='<div>더 자연스럽게: '+esc(v.natural)+'</div>';
+  const wn=wrong.find(x=>x.en===target);if(wn&&Array.isArray(v.words)&&v.words.length){wn.tips=v.words.slice(0,4).map(x=>({t:String(x.target||''),h:String(x.heard||''),k:String(x.tip_ko||'')}));saveWrong();if(!res.closest('#wrongList'))renderWrong()}
   out.innerHTML=h+'<div class="small">받아쓰기 결과로 추론한 거라 실제 발음과 다를 수 있어요.</div>';
  }catch(e){out.textContent=e&&e.code==='rate_limited'?'잠시 뒤 다시 눌러 주세요.':'분석하지 못했어요.'}
  btn.disabled=false;
@@ -516,6 +568,125 @@ renderMine();
 document.getElementById('mineList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;mine.splice(+d.dataset.del,1);LS.set('fs-list',mine);renderMine()});
 const addMine=(en,ko)=>{if(!en||mine.some(m=>m.en===en))return;mine.unshift({en,ko:ko||''});LS.set('fs-list',mine);renderMine()};
 document.getElementById('addGo').addEventListener('click',()=>{const i=document.getElementById('addEn');addMine(i.value.trim(),'');i.value=''});
+
+/* wrong-answer note */
+const wrong=LS.get('fs-wrong',[]);
+const saveWrong=()=>LS.set('fs-wrong',wrong);
+let wf='left';
+const md=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
+const newW=(en,ko)=>({id:Date.now()+Math.random().toString(36).slice(2,6),en,ko:ko||'',miss:[],said:'',tries:0,streak:0,first:Date.now(),last:Date.now(),done:false,memo:'',tips:[]});
+const wMeta=w=>md(w.first)+' 처음 · '+md(w.last)+' 마지막 · '+w.tries+'번 시도'+(w.done?'':' · 연속 '+w.streak+'/2');
+const logTry=(en,ko,r,said,pan)=>{
+ let w=wrong.find(x=>x.en===en);
+ if(r.miss.length){
+  if(!w){w=newW(en,ko);wrong.unshift(w)}
+  w.miss=r.miss;w.said=said;w.tries++;w.streak=0;w.last=Date.now();w.done=false;
+ }else{
+  if(!w)return '';
+  w.tries++;w.streak++;w.last=Date.now();if(w.streak>=2)w.done=true;
+ }
+ saveWrong();
+ if(pan&&pan.closest('#wrongList')){const m=document.getElementById('wm-'+w.id);if(m)m.textContent=wMeta(w);wCount()}else renderWrong();
+ return r.miss.length?'오답노트에 넣었어요.':w.done?'두 번 연속 맞아서 졸업했어요.':'맞았어요. 한 번 더 맞으면 졸업이에요.';
+};
+const addWrong=(en,ko,said)=>{let w=wrong.find(x=>x.en===en);if(!w){w=newW(en,ko);wrong.unshift(w)}w.done=false;w.streak=0;w.last=Date.now();if(said)w.said=said;if(!w.memo)w.memo='보지 않고 말하지 못함';saveWrong();renderWrong()};
+const wCount=()=>{document.getElementById('wcL').textContent=wrong.filter(w=>!w.done).length;document.getElementById('wcD').textContent=wrong.filter(w=>w.done).length};
+const renderWrong=()=>{
+ wCount();
+ const list=wrong.filter(w=>wf==='all'||(wf==='done'?w.done:!w.done));
+ const el=document.getElementById('wrongList');
+ if(!list.length){el.innerHTML='<p class="small" style="padding:12px 0">'+(wf==='done'?'아직 졸업한 문장이 없어요.':wrong.length?'남은 문장이 없어요. 잘했어요.':'아직 오답이 없어요. 문장 옆 빨간 마이크로 따라 말해 보세요.')+'</p>';return}
+ el.innerHTML=list.map((w,i)=>{
+  const d='<dl class="wd">'+
+   (w.miss.length?'<dt>빠졌던 단어</dt><dd>'+w.miss.map(m=>'<span class="mw">'+esc(m)+'</span>').join('')+'</dd>':'')+
+   (w.said?'<dt>틀렸을 때 말한 것</dt><dd class="saidx">'+esc(w.said)+'</dd>':'')+
+   (w.tips&&w.tips.length?'<dt>발음 팁</dt><dd><ul>'+w.tips.map(t=>'<li><b>'+esc(t.t)+'</b>'+(t.h?' → "'+esc(t.h)+'"':'')+(t.k?' · '+esc(t.k):'')+'</li>').join('')+'</ul></dd>':'')+
+   '<dt>메모</dt><dd><textarea data-wmemo="'+w.id+'" aria-label="메모" placeholder="왜 막혔는지 적어요. 예: academic 강세, 관사 빠뜨림">'+esc(w.memo||'')+'</textarea></dd></dl>'+
+   '<div class="row"><button class="btn alt" data-wtog="'+w.id+'">'+(w.done?'다시 남은 문장으로':'졸업으로 옮기기')+'</button><button class="btn alt" data-wdel="'+w.id+'">지우기</button></div>';
+  return '<article class="wc'+(w.done?' done':'')+'"><div class="wh"><b>오답 '+(i+1)+'</b><span class="badge">'+(w.done?'졸업':'남음')+'</span><span class="small" id="wm-'+w.id+'">'+wMeta(w)+'</span></div>'+line(w.en,w.ko,{extra:d})+'</article>';
+ }).join('');
+};
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;wf=b.dataset.wf;document.querySelectorAll('[data-wf]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderWrong()});
+const wl=document.getElementById('wrongList');
+wl.addEventListener('click',e=>{
+ const t=e.target.closest('[data-wtog]');if(t){const w=wrong.find(x=>x.id===t.dataset.wtog);if(w){w.done=!w.done;w.streak=0;saveWrong();renderWrong()}return}
+ const d=e.target.closest('[data-wdel]');if(d){const i=wrong.findIndex(x=>x.id===d.dataset.wdel);if(i>-1){wrong.splice(i,1);saveWrong();renderWrong()}}
+});
+wl.addEventListener('input',e=>{const m=e.target.closest('[data-wmemo]');if(!m)return;const w=wrong.find(x=>x.id===m.dataset.wmemo);if(w){w.memo=m.value;saveWrong()}});
+renderWrong();
+const wMsg=t=>{document.getElementById('wMsg').textContent=t};
+document.getElementById('wExp').addEventListener('click',()=>{const s=JSON.stringify(wrong);const ta=document.getElementById('wImp');navigator.clipboard.writeText(s).then(()=>wMsg('복사했어요. 다른 기기의 같은 칸에 붙여 넣으세요.')).catch(()=>{ta.value=s;ta.select();wMsg('자동 복사가 막혀서 아래 칸에 넣었어요. 직접 복사하세요.')})});
+document.getElementById('wMerge').addEventListener('click',()=>{
+ let arr;try{arr=JSON.parse(document.getElementById('wImp').value)}catch(e){wMsg('붙여 넣은 내용을 읽지 못했어요.');return}
+ if(!Array.isArray(arr)){wMsg('붙여 넣은 내용을 읽지 못했어요.');return}
+ let n=0;arr.forEach(a=>{if(!a||typeof a.en!=='string')return;const w=wrong.find(x=>x.en===a.en);if(!w){wrong.push(Object.assign(newW(a.en,a.ko),a));n++}else if((a.tries||0)>(w.tries||0)){Object.assign(w,a,{id:w.id});n++}});
+ saveWrong();renderWrong();document.getElementById('wImp').value='';wMsg(n+'개 문장을 합쳤어요.');
+});
+
+/* daily video (all checked on YouTube 2026-12-08: title, channel, length) */
+const vids=[
+["vMSaFUrk-FA","Giving an Effective Poster Presentation","georgerhess",715,"poster"],
+["ezQ1wKwQT4g","How to give an effective poster presentation?","XploreBio",283,"poster"],
+["Z_qvFjAT5vY","PhD Presentation - Elevator Pitch 4","GraduateSchoolALC",93,"pitch"],
+["G6BVhuBvzQY","The perfect pitch - explaining your research in one minute","Kungl. Ingenjörsvetenskapsakademien IVA",453,"pitch"],
+["s6M0szon52E","Research Poster Presenting Best Practice","Gibson D. Lewis Health Science Library",432,"poster"],
+["7w4i0JAUz3k","Create an Elevator Pitch for your research","Research Masterminds",246,"pitch"],
+["IPCeWXmuT9k","Introduce Yourself in a Conference Presentation","Master Academia",87,"pitch"],
+["PS90YsHjAU4","How to deal with questions during a presentation","British Council | English",155,"qa"],
+["lfiNFNTwFGU","Q & A Questions: How to Answer Any Presentation Question","Rule The Room",318,"qa"],
+["L5V8B7FFJbU","How To Handle Questions - Business English Presentations","Derek Callan - English for Professionals",586,"qa"],
+["v8mC6NSIHuc","Can't Answer a Presentation Question? 2 Minute Tip","Lauren Sergy",156,"qa"],
+["7c0fknb6kNg","Answer Any Presentation Question","Rule The Room",410,"qa"],
+["RjjHfXO_rOA","Presentation Skills for Students in English - How to Handle Questions in a Presentation","北美老劉Dr. Liu ResearchTIPS",622,"qa"],
+["FSpRVORRMoI","How to Ask Good Questions at Academic Conferences and Seminar Presentations","Jacqueline Beaulieu",504,"qa"],
+["PVHD6OZC-l0","How to Start a Conversation at a Conference","Derek Callan - English for Professionals",459,"talk"],
+["-BATT2QYxb0","How to start a conversation and introduce yourself at conferences","ChristinaRebuffet",568,"talk"],
+["lNwdFAd6S1c","How to socialize in English at an international academic conference?","University English Hub",582,"talk"],
+["UcVNwvpQm8A","Small Talk | Useful Phrases & Questions for Everyday Conversation","mmmEnglish",444,"talk"],
+["x3B11_WAmxM","Making small-talk at the restaurant - Part 2","Derek Callan - English for Professionals",253,"talk"],
+["jRZ57FfByR0","Business English lesson. Talking about food.","Neil Collins",374,"talk"],
+["DfRamSyNkuI","Business meeting & conference small talk – How to avoid that awkward moment!","English Jade · engVid",701,"talk"],
+["MyZwda6w2yk","Business Small Talk Practice – Role Play with Me!","Business English Plus",543,"talk"],
+["90Pj8ofKT88","50 Small Talk Questions for Business Conversation - Listen and Repeat","Business English Plus",423,"talk"],
+["HFKP7twEcME","17 success tips for presenting your research in English at a conference","University English Hub",691,"poster"],
+["fe63xRnus4c","English Workout for Conferences/Networking/Small Talk","Fluent American",481,"talk"],
+["Go3F7Y6DRJU","PhD Presentation - Elevator Pitch 1","GraduateSchoolALC",142,"pitch"],
+["jQfSqo0XnU8","How to Introduce Yourself in a Presentation","Kyle Murtagh",186,"pitch"],
+["DNjIBvL12vI","Stop Giving Bad Academic Elevator Pitches","Professor Lace Padilla",744,"pitch"],
+["2oeoJ5KwhtE","Conference tips: Poster presentation Dos and Don'ts","Graphene Flagship",59,"poster"],
+["8Wtiz7COU8Y","Conference tips: Stand out with these presentation tips","Graphene Flagship",60,"poster"],
+["k-mKCM84SYY","How To Make Small-Talk At A Business Meeting","Derek Callan - English for Professionals",482,"talk"],
+["Qg7fKlqk_CM","Why You MUST Learn Small Talk","JForrest English",713,"talk"],
+["hb83iWWiRkw","Attending a Business Networking Event - English for Business","E4B Free English Course",217,"talk"],
+["FuSqOJHgPC8","How To Make Small Talk - English Business Lesson","EnglishWin",744,"talk"],
+["7NDJN_xW79o","How to Present a Paper or Poster at a Scientific Conference","Lazaros Moysis",1070,"poster"]
+];
+const vTheme={poster:['포스터 발표','포스터 앞에서 쓸 만한 문장 세 개를 골라 \'내 문장\'에 넣고, 내 연구에 맞게 단어만 바꿔 말해 보세요.'],pitch:['짧은 연구 소개','소개 순서(무엇을, 왜, 어떻게)를 들은 뒤 내 30초 설명과 비교해 보세요. 빠진 게 있으면 한 문장만 고쳐요.'],qa:['질문 받기','시간을 버는 말과 되묻는 말을 하나씩 골라 \'내 문장\'에 넣고, 예상 질문 하나에 써 보세요.'],talk:['만찬·스몰토크','대화를 여는 말과 끝내는 말을 하나씩 골라 소리 내 따라 하세요. 1월 7일 만찬에서 쓸 수 있는지 생각해 보세요.']};
+const vs=Object.assign({p:0,since:'',bonus:false,seen:{},watched:{}},LS.get('fs-vid',{}));
+const vSave=()=>LS.set('fs-vid',vs);
+if(vs.since!==tkey){if(vs.since&&!vs.bonus)vs.p++;vs.since=tkey;vs.bonus=false;vSave()}
+const mmss=s=>Math.floor(s/60)+':'+pad(s%60);
+const kday=k=>{const [y,m,d]=k.split('-');return (+m)+'/'+(+d)};
+const playIco='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+const renderVid=()=>{
+ const el=document.getElementById('vToday');
+ if(vs.p>=vids.length){el.innerHTML='<div class="vbody"><div class="vt">준비한 영상을 다 봤어요</div><p class="small">지난 영상 목록에서 다시 보고 싶은 걸 고르거나, 아래 검색어로 더 찾아보세요. 채팅에서 더 넣어 달라고 하면 새로 골라 드려요.</p></div>'}
+ else{
+  const v=vids[vs.p];if(!vs.seen[v[0]]){vs.seen[v[0]]=tkey;vSave()}
+  const url='https://www.youtube.com/watch?v='+v[0],th=vTheme[v[4]];
+  el.innerHTML='<a class="vthumb" href="'+url+'" target="_blank" rel="noopener" aria-label="유튜브에서 보기"><img src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="play">'+playIco+'</span></a>'+
+   '<div class="vbody"><span class="tag">'+(vs.bonus?'오늘의 다음 영상':'오늘의 영상')+' · '+esc(th[0])+' · '+mmss(v[3])+'</span><div class="vt" lang="en">'+esc(v[1])+'</div><div class="small">'+esc(v[2])+' · '+(vs.p+1)+'/'+vids.length+'번째</div>'+
+   '<div class="vtask"><b>볼 때 할 일</b> · '+esc(th[1])+'</div>'+
+   '<div class="row"><a class="btn" href="'+url+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">유튜브에서 보기</a><button class="btn" id="vDone" style="background:var(--ok);border-color:var(--ok)">다 봤어요</button><button class="btn alt" id="vSkip">다른 영상</button></div></div>';
+  document.getElementById('vDone').addEventListener('click',()=>{vs.watched[v[0]]=tkey;vs.p++;vs.since=tkey;vs.bonus=true;vSave();renderVid()});
+  document.getElementById('vSkip').addEventListener('click',()=>{vs.p++;vs.since=tkey;vs.bonus=true;vSave();renderVid()});
+ }
+ const past=vids.slice(0,vs.p);const nW=past.filter(v=>vs.watched[v[0]]).length;
+ document.getElementById('vSum').textContent=past.length?'본 영상 '+nW+'개 · 못 본 영상 '+(past.length-nW)+'개':'아직 없어요';
+ document.getElementById('vPast').innerHTML=past.slice().reverse().map(v=>{const w=vs.watched[v[0]];return '<div class="vrow"><span class="st'+(w?' ok':'')+'">'+(w?kday(w)+' 봄':'못 봄')+'</span><a href="https://www.youtube.com/watch?v='+v[0]+'" target="_blank" rel="noopener" lang="en">'+esc(v[1])+'</a>'+(w?'<span></span>':'<button class="btn alt" data-vw="'+v[0]+'" style="min-height:36px;padding:4px 10px">봤어요</button>')+'</div>'}).join('');
+};
+document.getElementById('vPast').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(!b)return;vs.watched[b.dataset.vw]=tkey;vSave();renderVid()});
+renderVid();
 document.getElementById('frStory').addEventListener('click',()=>{document.getElementById('frIn').value=story.value});
 document.getElementById('frGo').addEventListener('click',async ev=>{
  const src=document.getElementById('frIn').value.trim(),out=document.getElementById('frOut');if(!src||!C.sample)return;
