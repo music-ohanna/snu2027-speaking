@@ -394,16 +394,16 @@ document.getElementById('termRows').innerHTML=terms.map(t=>'<tr><td><button clas
 const C={tts:null,dict:null,sample:null};
 const msg=t=>{document.getElementById('tts').textContent=t||''};
 const voiceSel=document.getElementById('voice'),voiceP=document.getElementById('voiceP'),rateEl=document.getElementById('rate');
-const setv=Object.assign({rate:0.9,voice:'',pvoice:''},LS.get('fs-set',{}));
+const setv=Object.assign({rate:0.9,voice:'',pvoice:''},LS.get('fs-set2',{}));
 rateEl.value=setv.rate;document.getElementById('rateV').textContent=setv.rate;
-rateEl.addEventListener('input',()=>{setv.rate=+rateEl.value;document.getElementById('rateV').textContent=setv.rate;LS.set('fs-set',setv)});
-voiceSel.addEventListener('change',()=>{setv.voice=voiceSel.value;LS.set('fs-set',setv)});
-voiceP.addEventListener('change',()=>{setv.pvoice=voiceP.value;LS.set('fs-set',setv)});
+rateEl.addEventListener('input',()=>{setv.rate=+rateEl.value;document.getElementById('rateV').textContent=setv.rate;LS.set('fs-set2',setv)});
+voiceSel.addEventListener('change',()=>{setv.voice=voiceSel.value;LS.set('fs-set2',setv)});
+voiceP.addEventListener('change',()=>{setv.pvoice=voiceP.value;LS.set('fs-set2',setv)});
 let bvoices=[];
 const FEM=/female|woman|samantha|zira|jenny|aria|ava|allison|susan|karen|victoria|serena|kate|libby|sonia|emma|michelle|salli|joanna|kendra|kimberly|ivy|google us english|google uk english female/i;
 const fillVoices=()=>{
  let opts=[],dh='',dp='';
- if(C.tts){opts=[['','기본 목소리'],['buttery','Buttery'],['airy','Airy'],['glassy','Glassy'],['rounded','Rounded']];dh='airy';dp='rounded'}
+ if(C.tts){opts=[['','기본 목소리'],['buttery','Buttery'],['airy','Airy'],['glassy','Glassy'],['rounded','Rounded']];dh='buttery';dp='buttery'}
  else{try{bvoices=speechSynthesis.getVoices()}catch(e){bvoices=[]}
   const en=bvoices.filter(v=>/^en[-_](US|GB)/i.test(v.lang)).slice(0,8).map(v=>['b:'+v.name,(FEM.test(v.name)?'여성 · ':'')+(/GB/i.test(v.lang)?'영국 · ':'미국 · ')+v.name]);
   const ja=bvoices.find(v=>/^ja/i.test(v.lang)),zh=bvoices.find(v=>/^zh/i.test(v.lang));
