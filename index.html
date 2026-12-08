@@ -131,6 +131,15 @@ footer{padding:28px max(5vw,16px) 48px;max-width:860px;margin:0 auto;font-size:1
 .mw{display:inline-block;color:#fff;background:var(--ver);border-radius:3px;padding:0 5px;margin:1px 3px 1px 0;font-weight:500}
 .saidx{color:var(--mute)}
 .wbak{margin-top:18px}
+.dg{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.dg.ok{border-color:var(--ok)}
+.dgl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dk{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--ind2);color:var(--indt);margin-right:4px}
+.dk-drop,.dk-small{background:var(--ver);color:#fff}
+.dk-sound,.dk-end{background:#b7791f;color:#fff}
+.dgc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.dgc .chip{cursor:pointer;color:var(--ink);font:500 14px/1.4 inherit}
+.rec{margin-top:10px;padding:10px 12px;border-radius:8px;border:2px solid var(--ind);background:var(--card)}
 .vcard{border:2px solid var(--ind);border-radius:12px;background:var(--card);overflow:hidden;margin:14px 0}
 .vthumb{display:block;position:relative;aspect-ratio:16/9;background:var(--ind2)}
 .vthumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -468,11 +477,11 @@ const fillVoices=()=>{
 document.getElementById('tryH').addEventListener('click',()=>speak("Hi, I'm Hanna. Welcome to SNU!",'h'));
 document.getElementById('tryP').addEventListener('click',()=>speak("Nice to meet you. Can you tell me about your poster?",'p'));
 fillVoices();try{speechSynthesis.onvoiceschanged=()=>{if(!C.tts)fillVoices()}}catch(e){}
-const speak=(text,r)=>{
+const speak=(text,r,rt)=>{const rate=rt||setv.rate;
  msg('');
  const vv=r==='p'?voiceP.value:voiceSel.value;
- if(C.tts){const o={rate:setv.rate,language:'en'};if(vv)o.voice=vv;C.tts.speak(text,o).catch(e=>{if(e&&e.code==='not_granted')msg('Claude 목소리가 꺼져 있어요.');else if(e&&e.code!=='interrupted'&&e.code!=='viewer_stopped')msg('소리를 낼 수 없었어요 ('+(e&&e.code||'오류')+'). 잠시 뒤 다시 눌러 보세요.')});return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=setv.rate;const v=bvoices.find(x=>'b:'+x.name===vv);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';speechSynthesis.speak(u)}catch(e){msg('이 화면에서는 소리를 낼 수 없어요. Claude 안에서 열거나 휴대폰 브라우저로 열어 보세요.')}
+ if(C.tts){const o={rate,language:'en'};if(vv)o.voice=vv;C.tts.speak(text,o).catch(e=>{if(e&&e.code==='not_granted')msg('Claude 목소리가 꺼져 있어요.');else if(e&&e.code!=='interrupted'&&e.code!=='viewer_stopped')msg('소리를 낼 수 없었어요 ('+(e&&e.code||'오류')+'). 잠시 뒤 다시 눌러 보세요.')});return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=rate;const v=bvoices.find(x=>'b:'+x.name===vv);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';speechSynthesis.speak(u)}catch(e){msg('이 화면에서는 소리를 낼 수 없어요. Claude 안에서 열거나 휴대폰 브라우저로 열어 보세요.')}
 };
 
 /* speech-to-text */
@@ -506,7 +515,8 @@ const hookDict=d=>{
 };
 
 /* compare */
-const words=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9'.]+/g,' ').replace(/\.(?!\d)/g,' ').split(/\s+/).filter(Boolean);
+const CONTR={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","it's":"it is","that's":"that is","there's":"there is","what's":"what is","i've":"i have","we've":"we have","i'll":"i will","we'll":"we will","i'd":"i would","don't":"do not","doesn't":"does not","didn't":"did not","can't":"can not","cannot":"can not","won't":"will not","isn't":"is not","aren't":"are not","wasn't":"was not","haven't":"have not","let's":"let us"};
+const words=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9'.]+/g,' ').replace(/\.(?!\d)/g,' ').split(/\s+/).filter(Boolean).flatMap(w=>(CONTR[w]||w).split(' ')).map(w=>w.replace(/'/g,'')).filter(Boolean);
 const compare=(target,said)=>{
  const a=words(target),b=words(said),n=a.length,m=b.length;
  const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
@@ -520,21 +530,77 @@ const compare=(target,said)=>{
  return {html,hit:okA.filter(Boolean).length,n,extra,miss};
 };
 
+/* diagnose: what kind of difference, with a tip */
+const SMALLW=new Set('a an the to of in on at for with and or but is are was were be am it this that my our your their by from as'.split(' '));
+const FILLW=new Set('um uh er ah erm hmm like so yeah okay ok well'.split(' '));
+const lev=(x,y)=>{const d=Array.from({length:x.length+1},(_,i)=>[i]);for(let j=1;j<=y.length;j++)d[0][j]=j;for(let i=1;i<=x.length;i++)for(let j=1;j<=y.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(x[i-1]===y[j-1]?0:1));return d[x.length][y.length]};
+const stem=w=>w.replace(/'s$/,'').replace(/(ing|ed|es|s|d)$/,'');
+const soundTip=(t,s)=>{
+ const has=(w,re)=>re.test(w);
+ if((has(t,/r/)&&has(s,/l/)&&!has(t,/l/))||(has(t,/l/)&&has(s,/r/)&&!has(t,/r/)))return 'R과 L이 바뀌어 들렸어요. R은 혀끝을 어디에도 대지 않고 입술을 둥글게, L은 혀끝을 윗니 뒤에 붙여요.';
+ if((has(t,/f/)&&has(s,/p/))||(has(t,/p/)&&has(s,/f/)))return 'F와 P가 바뀌어 들렸어요. F는 윗니를 아랫입술에 살짝 대고 바람을 내보내요.';
+ if((has(t,/v/)&&has(s,/b/))||(has(t,/b/)&&has(s,/v/)))return 'V와 B가 바뀌어 들렸어요. V는 윗니를 아랫입술에 대고 목을 울려요.';
+ if(has(t,/th/)&&!has(s,/th/))return 'TH가 다른 소리로 들렸어요. 혀끝을 윗니와 아랫니 사이에 살짝 내밀어요.';
+ if(has(t,/z/)&&has(s,/j/))return 'Z가 J(ㅈ)로 들렸어요. Z는 S처럼 새는 소리에 목 울림만 더해요.';
+ return '비슷한 다른 단어로 들렸어요. 강세 위치와 모음을 천천히 듣고 따라 해 보세요.';
+};
+const diagnose=(target,said)=>{
+ const a=words(target),b=words(said),n=a.length,m=b.length;
+ const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const ops=[];let i=0,j=0;
+ while(i<n||j<m){if(i<n&&j<m&&a[i]===b[j]){ops.push(['=',i,j]);i++;j++}else if(j<m&&(i===n||L[i][j+1]>=L[i+1][j])){ops.push(['+',i,j]);j++}else{ops.push(['-',i,j]);i++}}
+ const cap=new Set((String(target).match(/\b[A-Z][a-zA-Z]+/g)||[]).filter((w,x)=>w!=='I'&&!(x===0&&/^\s*$/.test(String(target).split(w)[0]))).map(w=>w.toLowerCase()));
+ const out=[];let D=[],I=[];
+ const near=(t,s)=>stem(t)===stem(s)?0:lev(t,s)/Math.max(t.length,s.length);
+ const flush=()=>{
+  const used=new Set(),pairs=[];
+  D.forEach(d=>{let best=-1,bv=1;I.forEach(x=>{if(used.has(x))return;const v=near(a[d],b[x]);if(v<bv){bv=v;best=x}});if(best>-1&&bv<=0.75){used.add(best);pairs.push([d,best])}});
+  const pd=new Set(pairs.map(p=>p[0]));
+  pairs.forEach(([d,x])=>{const t=a[d],s=b[x];
+   if(cap.has(t))out.push({k:'name',t,s,at:d,tip:'이름·고유명사는 음성 인식이 자주 틀려요. 또렷하게만 말하면 크게 걱정하지 않아도 돼요.'});
+   else if(stem(t)===stem(s))out.push({k:'end',t,s,at:d,tip:/(ed|d)$/.test(t)&&!/(ed|d)$/.test(s)?'-ed 끝소리가 안 들렸어요. 과거형 끝의 ㄷ/ㅌ 소리를 살짝 붙여요.':/s$/.test(t)&&!/s$/.test(s)?'-s 끝소리가 안 들렸어요. 단어 끝의 ㅅ/ㅈ 소리를 살려요.':'단어 끝 모양이 다르게 들렸어요(복수·시제·소유). 끝소리를 또렷하게.'});
+   else out.push({k:'sound',t,s,at:d,tip:soundTip(t,s)});
+  });
+  const rd=D.filter(d=>!pd.has(d)),ri=I.filter(x=>!used.has(x));
+  rd.forEach(x=>out.push({k:SMALLW.has(a[x])?'small':'drop',t:a[x],s:'',at:x,tip:SMALLW.has(a[x])?'관사·전치사처럼 작은 말이 빠졌어요. 약하게라도 꼭 넣어요.':'이 단어를 빼먹었거나, 전혀 다른 말로 들렸어요.'}));
+  ri.forEach(x=>out.push({k:FILLW.has(b[x])?'filler':'extra',t:'',s:b[x],at:-1,tip:FILLW.has(b[x])?'군말이 들어갔어요. 생각할 땐 "um" 대신 잠깐 멈춰도 괜찮아요.':'문장에 없는 말이 들어갔어요. 바꿔 말했거나 기계가 잘못 들었을 수 있어요.'}));
+  D=[];I=[];
+ };
+ ops.forEach(o=>{if(o[0]==='=')flush();else if(o[0]==='-')D.push(o[1]);else I.push(o[2])});flush();
+ const bad=new Set(out.filter(x=>x.at>=0).map(x=>x.at));
+ const chunks=[];[...bad].sort((x,y)=>x-y).forEach(x=>{const s=Math.max(0,x-1),e=Math.min(n-1,x+1),c=chunks[chunks.length-1];if(c&&s<=c[1]+1)c[1]=Math.max(c[1],e);else chunks.push([s,e])});
+ return {issues:out,chunks:chunks.map(c=>a.slice(c[0],c[1]+1).join(' ')),ratio:n?(n-bad.size)/n:1};
+};
+const KLAB={name:'이름',drop:'빼먹은 단어',small:'빠진 작은 말',end:'끝소리',sound:'발음 확인',swap:'다른 말로 들림',filler:'군말',extra:'더 들어간 말'};
+const diagHtml=(dg,said)=>{
+ if(!dg.issues.length)return '<div class="dg ok"><b>다 맞게 들렸어요.</b> 이번엔 영어를 가리고(위의 \'영어 가리고 말하기\') 한 번 더 해 보세요.</div>';
+ let h='<div class="dg">';
+ if(dg.ratio<0.5)h+='<p><b>문장이 많이 달라요.</b> 아직 외우지 못했을 가능성이 커요. 영어를 보면서 한 번, 가리고 한 번 다시 말해 보세요.</p>';
+ const order=['drop','small','sound','end','name','extra','filler'];
+ h+='<ul class="dgl">'+dg.issues.slice().sort((x,y)=>order.indexOf(x.k)-order.indexOf(y.k)).slice(0,8).map(x=>'<li><span class="dk dk-'+x.k+'">'+KLAB[x.k]+'</span> '+(x.t?'<b>'+esc(x.t)+'</b>':'')+(x.s&&x.t?' → "'+esc(x.s)+'"':x.s?'<b>"'+esc(x.s)+'"</b>':'')+'<div class="small">'+esc(x.tip)+'</div></li>').join('')+'</ul>';
+ if(dg.chunks.length)h+='<div class="dgc"><span class="small">이 부분만 천천히 듣고 따라 하기</span>'+dg.chunks.map(c=>'<button class="chip" data-say="'+esc(c)+'" data-slow="1">▶ '+esc(c)+'</button>').join('')+'</div>';
+ h+='<p class="small" style="margin-top:8px">받아쓰기 결과를 비교한 거라, 기계가 잘못 알아들은 경우도 섞여 있어요. 같은 단어가 여러 번 걸리면 그때 발음 문제로 보세요.</p></div>';
+ return h;
+};
+
 /* practice panel */
 document.addEventListener('click',e=>{
- const s=e.target.closest('[data-say]');if(s){e.preventDefault();speak(s.dataset.say,s.dataset.r||'h');return}
+ const s=e.target.closest('[data-say]');if(s){e.preventDefault();speak(s.dataset.say,s.dataset.r||'h',s.dataset.slow?0.7:0);return}
  const p=e.target.closest('[data-prac]');
  if(p){
   const host=p.closest('.ln').children[1];let pan=host.querySelector(':scope>.prac');
-  if(!pan){pan=document.createElement('div');pan.className='prac';pan.innerHTML='<textarea aria-label="내가 말한 문장" placeholder="마이크로 말하거나, 키보드 마이크로 입력하세요."></textarea><div class="row"><button class="ic mic" aria-label="말하기 시작/멈춤">'+ico.mic+'</button><button class="btn alt cmp">비교하기</button><button class="btn alt ai'+(C.sample?'':' off')+'">Claude 분석</button><button class="btn alt wadd">오답노트에 넣기</button></div><div class="res"></div>';host.appendChild(pan);
+  if(!pan){pan=document.createElement('div');pan.className='prac';pan.innerHTML='<textarea aria-label="내가 말한 문장" placeholder="마이크로 말하거나, 키보드 마이크로 입력하세요."></textarea><div class="row"><button class="ic mic" aria-label="말하기 시작/멈춤">'+ico.mic+'</button><button class="btn alt cmp">비교하기</button><button class="btn alt wadd">오답노트에 넣기</button></div><div class="res"></div>';host.appendChild(pan);
    const ta=pan.querySelector('textarea'),res=pan.querySelector('.res'),target=p.dataset.prac;
    const koEl=host.querySelector(':scope>.ko'),ko=koEl?koEl.textContent:'';
    let lastSaid='';
-   const run=()=>{const said=ta.value.trim();if(!said)return;const r=compare(target,said);let note='';if(said!==lastSaid){lastSaid=said;note=logTry(target,ko,r,said,pan)}res.innerHTML='<div>'+r.html+'</div><div class="small">목표 문장의 단어 '+r.hit+'/'+r.n+'개가 받아쓰기에 나왔어요.'+(r.extra.length?' 다르게 들린 말: '+esc(r.extra.join(', ')):'')+(note?' <b>'+esc(note)+'</b>':'')+'</div>'};
+   const run=()=>{const said=ta.value.trim();if(!said)return;const r=compare(target,said),dg=diagnose(target,said);let note='';const fresh=said!==lastSaid;if(fresh){lastSaid=said;note=logTry(target,ko,r,said,pan,dg)}
+    res.innerHTML='<div>'+r.html+'</div><div class="small">목표 문장 단어 '+r.hit+'/'+r.n+'개가 맞게 들렸어요.'+(note?' <b>'+esc(note)+'</b>':'')+'</div>'+diagHtml(dg,said)+(C.sample?'':'<div class="row"><button class="btn alt cpq">Claude에게 추천 문장 받기 (복사)</button><span class="small cpm"></span></div>');
+    const cq=res.querySelector('.cpq');if(cq)cq.addEventListener('click',()=>{const q='영어 말하기 연습 중이에요. 목표 문장: "'+target+'" / 내가 말한 것(음성 인식 결과): "'+said+'". 어디가 틀렸는지(발음·빠뜨림·문법) 한국어로 짧게 알려 주고, 같은 뜻으로 내가 말하기 더 쉬운 추천 문장 하나와 내가 말한 걸 자연스럽게 고친 문장을 주세요.';navigator.clipboard.writeText(q).then(()=>{res.querySelector('.cpm').textContent='복사했어요. Claude 앱에 붙여 넣으세요.'}).catch(()=>{res.querySelector('.cpm').textContent='복사가 막혔어요.'})});
+    if(C.sample&&fresh)analyze(target,said,res)};
    pan.querySelector('.wadd').addEventListener('click',ev=>{addWrong(target,ko,ta.value.trim());ev.currentTarget.textContent='넣었어요';ev.currentTarget.disabled=true});
    pan.querySelector('.ic').addEventListener('click',ev=>listen(ev.currentTarget,ta,run));
    pan.querySelector('.cmp').addEventListener('click',run);
-   pan.querySelector('.ai').addEventListener('click',ev=>analyze(target,ta.value,res,ev.currentTarget));
    listen(pan.querySelector('.ic'),ta,run);
   }else{pan.remove()}
   return;
@@ -544,19 +610,21 @@ document.addEventListener('click',e=>{
 const hide=document.getElementById('hide');
 hide.addEventListener('change',()=>{document.body.classList.toggle('hide',hide.checked);document.querySelectorAll('.en.show').forEach(x=>x.classList.remove('show'))});
 
-/* Claude analysis */
-const analyze=async(target,said,res,btn)=>{
+/* Claude analysis: runs by itself after each new try */
+const analyze=async(target,said,res)=>{
  if(!C.sample||!said.trim())return;
- btn.disabled=true;const out=document.createElement('div');out.className='small';out.textContent='분석 중…';res.appendChild(out);
+ const out=document.createElement('div');out.className='rec';out.innerHTML='<span class="small">Claude가 살펴보는 중…</span>';res.appendChild(out);
  try{
-  const v=await C.sample.json('A Korean learner tried to say a target English sentence aloud. Speech recognition wrote down what it heard. Compare them and coach her in Korean. Do not claim to hear audio; reason only from the transcript differences.\nTarget: '+target+'\nTranscript: '+said+'\nReturn JSON: {"summary_ko": one short Korean sentence, "words": [{"target": word, "heard": what was transcribed or "", "tip_ko": short Korean pronunciation tip}] (max 4, only real mismatches), "natural": a natural English version of what she actually said if it differs in grammar, else ""}',{modelTier:'quick'});
+  const v=await C.sample.json('A Korean learner (music education master\'s student preparing an English poster talk and dinner small talk) tried to say a target English sentence aloud. Speech recognition wrote down what it heard. Coach her in Korean, briefly and kindly. Do not claim to hear audio; reason only from the transcript differences, and say when a difference is more likely a recognition error than her mistake.\nTarget: '+target+'\nTranscript: '+said+'\nReturn JSON: {"summary_ko": one short Korean sentence, "issues": [{"type": one of "발음","빠뜨림","문법","단어 선택", "target": word or phrase from the target, "heard": what was transcribed or "", "tip_ko": one concrete Korean tip (mouth/tongue, stress, or grammar)}] (max 4, only real mismatches), "natural": a corrected natural version of what she actually said if it differs in grammar or meaning, else "", "easier": a shorter sentence with the same meaning that is easier for a Korean speaker to pronounce and remember (avoid the words she struggled with if possible), "easier_ko": Korean meaning of easier}',{modelTier:'quick'});
   let h='<b>'+esc(v.summary_ko||'')+'</b>';
-  if(Array.isArray(v.words)&&v.words.length)h+='<ul style="margin:6px 0;padding-left:20px">'+v.words.map(w=>'<li><b>'+esc(w.target)+'</b>'+(w.heard?' → "'+esc(w.heard)+'"':'')+' · '+esc(w.tip_ko)+'</li>').join('')+'</ul>';
-  if(v.natural)h+='<div>더 자연스럽게: '+esc(v.natural)+'</div>';
-  const wn=wrong.find(x=>x.en===target);if(wn&&Array.isArray(v.words)&&v.words.length){wn.tips=v.words.slice(0,4).map(x=>({t:String(x.target||''),h:String(x.heard||''),k:String(x.tip_ko||'')}));saveWrong();if(!res.closest('#wrongList'))renderWrong()}
-  out.innerHTML=h+'<div class="small">받아쓰기 결과로 추론한 거라 실제 발음과 다를 수 있어요.</div>';
- }catch(e){out.textContent=e&&e.code==='rate_limited'?'잠시 뒤 다시 눌러 주세요.':'분석하지 못했어요.'}
- btn.disabled=false;
+  const iss=Array.isArray(v.issues)?v.issues.slice(0,4):[];
+  if(iss.length)h+='<ul class="dgl" style="margin-top:8px">'+iss.map(w=>'<li><span class="dk">'+esc(w.type||'')+'</span> <b>'+esc(w.target||'')+'</b>'+(w.heard?' → "'+esc(w.heard)+'"':'')+'<div class="small">'+esc(w.tip_ko||'')+'</div></li>').join('')+'</ul>';
+  if(v.natural)h+='<div style="margin-top:8px"><span class="tag">내가 한 말을 고치면</span>'+line(v.natural,'',{nohide:1})+'</div>';
+  if(v.easier)h+='<div style="margin-top:4px"><span class="tag">추천 문장 · 같은 뜻, 더 말하기 쉽게</span>'+line(v.easier,v.easier_ko||'',{nohide:1,extra:'<div class="row"><button class="btn alt sv">내 문장에 저장</button></div>'})+'</div>';
+  out.innerHTML=h+'<div class="small" style="margin-top:6px">받아쓰기 결과로 추론한 거라 실제 발음과 다를 수 있어요.</div>';
+  const sv=out.querySelector('.sv');if(sv)sv.addEventListener('click',()=>{addMine(v.easier,v.easier_ko||'');sv.textContent='저장했어요';sv.disabled=true});
+  const wn=wrong.find(x=>x.en===target);if(wn&&(iss.length||v.easier)){wn.tips=iss.map(x=>({t:String(x.target||''),h:String(x.heard||''),k:String(x.tip_ko||'')}));if(v.easier)wn.easier=String(v.easier);saveWrong();if(!res.closest('#wrongList'))renderWrong()}
+ }catch(e){out.innerHTML='<span class="small">'+(e&&e.code==='rate_limited'?'Claude 분석은 잠시 뒤 다시 말하면 나와요.':'Claude 분석을 받지 못했어요. 위의 자동 진단을 보세요.')+'</span>'}
 };
 
 /* free talk: translate */
@@ -576,18 +644,19 @@ let wf='left';
 const md=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
 const newW=(en,ko)=>({id:Date.now()+Math.random().toString(36).slice(2,6),en,ko:ko||'',miss:[],said:'',tries:0,streak:0,first:Date.now(),last:Date.now(),done:false,memo:'',tips:[]});
 const wMeta=w=>md(w.first)+' 처음 · '+md(w.last)+' 마지막 · '+w.tries+'번 시도'+(w.done?'':' · 연속 '+w.streak+'/2');
-const logTry=(en,ko,r,said,pan)=>{
+const logTry=(en,ko,r,said,pan,dg)=>{
  let w=wrong.find(x=>x.en===en);
- if(r.miss.length){
+ const real=dg?dg.issues.filter(x=>!['name','filler','extra'].includes(x.k)).length:r.miss.length;
+ if(real){
   if(!w){w=newW(en,ko);wrong.unshift(w)}
-  w.miss=r.miss;w.said=said;w.tries++;w.streak=0;w.last=Date.now();w.done=false;
+  w.miss=r.miss;w.said=said;w.issues=dg?dg.issues.slice(0,6).map(x=>({k:x.k,t:x.t,s:x.s})):[];w.tries++;w.streak=0;w.last=Date.now();w.done=false;
  }else{
   if(!w)return '';
   w.tries++;w.streak++;w.last=Date.now();if(w.streak>=2)w.done=true;
  }
  saveWrong();
  if(pan&&pan.closest('#wrongList')){const m=document.getElementById('wm-'+w.id);if(m)m.textContent=wMeta(w);wCount()}else renderWrong();
- return r.miss.length?'오답노트에 넣었어요.':w.done?'두 번 연속 맞아서 졸업했어요.':'맞았어요. 한 번 더 맞으면 졸업이에요.';
+ return real?'오답노트에 넣었어요.':w.done?'두 번 연속 맞아서 졸업했어요.':'맞았어요. 한 번 더 맞으면 졸업이에요.';
 };
 const addWrong=(en,ko,said)=>{let w=wrong.find(x=>x.en===en);if(!w){w=newW(en,ko);wrong.unshift(w)}w.done=false;w.streak=0;w.last=Date.now();if(said)w.said=said;if(!w.memo)w.memo='보지 않고 말하지 못함';saveWrong();renderWrong()};
 const wCount=()=>{document.getElementById('wcL').textContent=wrong.filter(w=>!w.done).length;document.getElementById('wcD').textContent=wrong.filter(w=>w.done).length};
@@ -598,7 +667,7 @@ const renderWrong=()=>{
  if(!list.length){el.innerHTML='<p class="small" style="padding:12px 0">'+(wf==='done'?'아직 졸업한 문장이 없어요.':wrong.length?'남은 문장이 없어요. 잘했어요.':'아직 오답이 없어요. 문장 옆 빨간 마이크로 따라 말해 보세요.')+'</p>';return}
  el.innerHTML=list.map((w,i)=>{
   const d='<dl class="wd">'+
-   (w.miss.length?'<dt>빠졌던 단어</dt><dd>'+w.miss.map(m=>'<span class="mw">'+esc(m)+'</span>').join('')+'</dd>':'')+
+   (w.issues&&w.issues.length?'<dt>틀린 이유</dt><dd>'+w.issues.map(x=>'<div><span class="dk dk-'+x.k+'">'+KLAB[x.k]+'</span> '+(x.t?'<b>'+esc(x.t)+'</b>':'')+(x.s?(x.t?' → ':'')+'"'+esc(x.s)+'"':'')+'</div>').join('')+'</dd>':w.miss.length?'<dt>빠졌던 단어</dt><dd>'+w.miss.map(m=>'<span class="mw">'+esc(m)+'</span>').join('')+'</dd>':'')+(w.easier?'<dt>추천 문장</dt><dd><button class="chip" data-say="'+esc(w.easier)+'">▶ '+esc(w.easier)+'</button></dd>':'')+
    (w.said?'<dt>틀렸을 때 말한 것</dt><dd class="saidx">'+esc(w.said)+'</dd>':'')+
    (w.tips&&w.tips.length?'<dt>발음 팁</dt><dd><ul>'+w.tips.map(t=>'<li><b>'+esc(t.t)+'</b>'+(t.h?' → "'+esc(t.h)+'"':'')+(t.k?' · '+esc(t.k):'')+'</li>').join('')+'</ul></dd>':'')+
    '<dt>메모</dt><dd><textarea data-wmemo="'+w.id+'" aria-label="메모" placeholder="왜 막혔는지 적어요. 예: academic 강세, 관사 빠뜨림">'+esc(w.memo||'')+'</textarea></dd></dl>'+
