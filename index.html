@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포스터 스피킹 30일</title>
+<meta name="claude:search" content="A 30-day English speaking practice kit for a poster presentation and a welcome dinner at a music education symposium. It has a tappable day grid styled like a traditional Korean music score, poster pitches, expected questions with plain and non-native phrasings, dinner small talk, a Korean-to-English free-talk helper, a role-play chat, and listen and speak-back buttons that compare what you said with the target sentence. Also: conference speaking drill, shadowing tool, pronunciation checker.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study kit, calm and encouraging, one month of daily use on a phone
+   IDEA a jeongganbo practice sheet: each day is one square cell, filled with the V mark from the user's own rhythm notation
+   PICTURE the 31-day grid on an indigo band, today's cell lit, D-day figures beside it
+   COLOUR white ground, indigo (jjokbit) dominant, pale indigo support, vermilion accent for today, tricky answers and the mic
+   TYPE IBM Plex Sans KR 700 for titles, 400/500 for text
+   LAYOUT laptop: title and D-day left, grid right inside the band; phone: title, grid, D-day stacked; sections follow in one 860px column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1226);--ink:light-dark(#141a2e,#e9ecf6);--mute:light-dark(#5a6178,#a4abc4);--ind:light-dark(#1f3b8f,#2a4bb0);--indt:light-dark(#1f3b8f,#9fb4ff);--ind2:light-dark(#eef1fb,#151e3d);--line:light-dark(#d6dbec,#2a345a);--ver:light-dark(#d8461f,#ff7a52);--ok:light-dark(#1c7a4a,#5fd39a);--card:light-dark(#ffffff,#111a35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:700;text-wrap:balance}
+h2{font-size:28px;font-weight:700;margin-bottom:6px}
+h3{font-size:18px;font-weight:700;margin:22px 0 8px}
+p{margin:0 0 10px}
+a{color:var(--indt)}
+button{font:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top{background:var(--ind);color:#fff}
+.top .in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:center}
+.top p{color:#dfe5fb;max-width:36em}
+.dd{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px}
+.dd b{display:block;font-size:clamp(34px,5vw,46px);line-height:1;color:#fff}
+.dd span{font-size:14px;color:#cfd7f7}
+.grid{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:4px;background:#ffffff14;padding:10px;border-radius:10px}
+.wk{font-size:13px;color:#cfd7f7;align-self:center;padding-right:6px;white-space:nowrap}
+.cell{aspect-ratio:1;border:1px solid #ffffff55;background:#ffffff10;border-radius:4px;color:#fff;font:500 13px/1 inherit;display:grid;place-items:center;cursor:pointer;position:relative;padding:0;min-height:36px}
+.cell small{position:absolute;top:3px;left:5px;font-size:11px;opacity:.85}
+.cell svg{width:58%;height:58%;opacity:0}
+.cell.on{background:#fff;color:#1f3b8f}
+.cell.on svg{opacity:1}
+.cell.today{outline:3px solid #ff9a7a;outline-offset:1px}
+.cell.blank{visibility:hidden}
+.legend{font-size:13px;color:#cfd7f7;margin-top:8px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:15px;background:var(--ind2)}
+.set{max-width:860px;margin:0 auto;padding:14px max(5vw,16px) 0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px}
+.set label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.set select{font:15px inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:14em}
+.set input[type=range]{width:110px;accent-color:var(--ind)}
+.set input[type=checkbox]{width:20px;height:20px;accent-color:var(--ver)}
+#tts{font-size:14px;color:var(--ver);min-height:0;flex-basis:100%}
+main{max-width:860px;margin:0 auto}
+section{padding:36px max(5vw,16px) 8px}
+.lead{color:var(--mute)}
+.today-box{border:2px solid var(--ver);border-radius:10px;padding:16px 18px;margin:14px 0}
+.today-box b{color:var(--ver)}
+.week{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.week .d{font-weight:700;color:var(--indt)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 16px;margin:10px 0}
+.ln{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.box>.ln:first-child,.box>details:first-child{border-top:0}
+.btns{display:flex;flex-direction:column;gap:6px}
+.ic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--ind2);color:var(--indt);cursor:pointer;display:grid;place-items:center;padding:0}
+.ic:hover{border-color:var(--indt)}
+.ic:focus-visible,.btn:focus-visible{outline:3px solid var(--ver);outline-offset:2px}
+.ic svg{width:18px;height:18px}
+.ic.mic{color:var(--ver)}
+.ic.live{background:var(--ver);color:#fff;border-color:var(--ver)}
+.en{font-size:17px;font-weight:500}
+.ko{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--indt)}
+body.hide .en.h{filter:blur(6px);cursor:pointer;user-select:none;transition:filter .2s}
+body.hide .en.h.show{filter:none}
+.prac{margin-top:10px;padding:12px;border-radius:8px;background:var(--ind2)}
+.prac textarea,.free textarea,.addrow input{width:100%;font:16px/1.5 inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+.prac textarea{min-height:64px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ind);background:var(--ind);color:#fff;cursor:pointer;font-size:15px}
+.btn.alt{background:transparent;color:var(--indt);border-color:var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.res{margin-top:10px;font-size:15px}
+.w{display:inline-block;padding:0 3px;border-radius:3px;margin:1px}
+.w.ok{color:var(--ok);font-weight:500}
+.w.miss{color:#fff;background:var(--ver)}
+.small{font-size:14px;color:var(--mute)}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;padding:12px 0;font-weight:500;font-size:17px;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"답 보기";font-size:13px;color:var(--indt);align-self:center;white-space:nowrap}
+details[open] summary::after{content:"접기"}
+summary .ko{display:block;font-weight:400}
+.warn{border-left:3px solid var(--ver);padding:6px 12px;margin:6px 0 12px;font-size:14px;background:color-mix(in srgb,var(--ver) 8%,transparent)}
+.alt-q{margin:6px 0 10px;padding:8px 12px;border-radius:8px;border:1px dashed var(--line)}
+.guests{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+.g{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}
+.g b{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.p{color:var(--indt);font-weight:500;white-space:nowrap}
+td a{white-space:nowrap;margin-right:8px}
+.free textarea{min-height:90px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;background:var(--card)}
+.chat{display:grid;gap:8px;margin:10px 0;max-height:420px;overflow-y:auto;padding:4px}
+.bub{max-width:88%;padding:10px 12px;border-radius:12px;font-size:16px}
+.bub.them{background:var(--ind2);justify-self:start}
+.bub.me{background:var(--ind);color:#fff;justify-self:end}
+.bub .fb{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
+.off{display:none!important}
+code{background:var(--ind2);padding:2px 6px;border-radius:4px;font-family:inherit}
+.note{font-size:14px;color:var(--mute)}
+footer{padding:28px max(5vw,16px) 48px;max-width:860px;margin:0 auto;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.top .in{grid-template-columns:minmax(0,1fr)}.dd{order:3}}
+@media(max-width:600px){.week{grid-template-columns:minmax(0,1fr);gap:4px}.cell small{font-size:10px}table{font-size:13px}th,td{padding:6px 4px}.bub{max-width:96%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="in">
+  <div>
+   <h1>포스터 스피킹 30일</h1>
+   <p>2027 SNU 음악교육 국제 심포지엄의 포스터 발표와 전날 환영 만찬을 위한 연습장입니다. 듣고, 따라 말하고, 말한 게 맞게 들렸는지 확인하세요. 연습한 날은 칸을 눌러 V를 채우세요.</p>
+   <div class="dd"><div><b id="dDin">–</b><span>1월 7일 환영 만찬까지</span></div><div><b id="dSym">–</b><span>1월 8일 포스터 발표까지</span></div><div><b id="dCnt">0</b><span>연습한 날</span></div></div>
+  </div>
+  <div>
+   <div class="grid" id="grid" aria-label="날짜별 연습 기록"></div>
+   <div class="legend">한 줄이 월요일부터 일요일까지 한 주예요. 테두리가 빛나는 칸이 오늘이에요. 기록은 이 기기의 브라우저에만 저장돼요.</div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="섹션">
+ <a href="#plan">계획</a><a href="#pitch">포스터 설명</a><a href="#qa">예상 질문</a><a href="#dinner">환영 만찬</a><a href="#free">프리토킹</a><a href="#mine">내 문장</a><a href="#rescue">위기 탈출</a><a href="#terms">발음·사전</a><a href="#video">영상 활용</a>
+</nav>
+<div class="set">
+ <label>목소리 <select id="voice"></select></label>
+ <label>빠르기 <input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="0.9"><span id="rateV">0.9</span></label>
+ <label><input type="checkbox" id="hide"> 영어 가리고 말하기</label>
+ <div id="tts" aria-live="polite"></div>
+</div>
+
+<main>
+<section id="plan">
+ <h2>4주 계획</h2>
+ <p class="lead">외워서 읽는 연습이 아니라, 한국어 단서만 보고 영어로 말하는 연습입니다. 문장마다 스피커로 듣고, 빨간 마이크로 따라 말하면 내 말이 어떻게 받아써졌는지 보여 줘요.</p>
+ <div class="today-box" id="todayBox"></div>
+ <div id="weeks"></div>
+ <h3>하루 20분 순서</h3>
+ <div class="box">
+  <div class="ln"><span></span><div><b>1. 듣고 따라 하기 5분</b> 스피커를 누르고 바로 따라 말해요(섀도잉). 빠르기를 0.8로 낮췄다가 1.0으로 올려요.</div></div>
+  <div class="ln"><span></span><div><b>2. 가리고 말하기 10분</b> '영어 가리고 말하기'를 켜고 한국어만 보며 마이크로 말해요. 빨갛게 표시된 단어가 받아쓰기에서 빠진 단어예요.</div></div>
+  <div class="ln"><span></span><div><b>3. 프리토킹 5분</b> 하고 싶은 말을 한국어로 넣어 영어로 바꾸거나, 롤플레이로 대화를 한 번 이어 가요.</div></div>
+ </div>
+</section>
+
+<section id="pitch">
+ <h2>포스터 설명</h2>
+ <p class="lead">누가 포스터 앞에 멈추면 30초 버전, 더 듣고 싶어 하면 90초 버전으로 포스터를 손으로 짚으며 설명해요. 문장을 통째로 외우기보다 순서와 핵심 단어를 기억하세요. 포스터 자체가 대본이에요.</p>
+ <h3>30초 버전</h3><div class="box" id="p30"></div>
+ <h3>90초 버전 (포스터 순서대로)</h3><div class="box" id="p90"></div>
+</section>
+
+<section id="qa">
+ <h2>예상 질문</h2>
+ <p class="lead">답은 논문(음악교육연구 55(4))과 포스터 내용에 맞췄어요. 질문하는 사람은 미국·중국·일본 연구자일 수 있고, 쉬운 영어나 어설픈 영어로 물을 수도 있어요. 그래서 질문마다 '다르게 물어볼 때'를 붙였어요. 들어 보고 무슨 뜻인지 먼저 알아맞힌 뒤 답을 열어 보세요.</p>
+ <div class="box" id="qaList"></div>
+</section>
+
+<section id="dinner">
+ <h2>환영 만찬 (1월 7일, 호암교수회관)</h2>
+ <p class="lead">호암교수회관에 묵는 해외 발표자들과 교수님들이 함께하는 자리예요. 과대표의 일은 말을 많이 하는 게 아니라 반갑게 맞고, 사람들을 서로 이어 주고, 챙기는 거예요. 교수님 앞이니 문장은 조금 더 정중하게, 그래도 짧게 말해요.</p>
+ <div id="dinGroups"></div>
+ <div id="guestWrap">
+  <h3>해외 발표자에게 건넬 질문</h3>
+  <p class="note">이름과 주제는 심포지엄 사이트의 연사 페이지에서 가져왔어요. 처음 만나면 부를 이름부터 물어보세요: <i>How should I call you?</i></p>
+  <div class="guests" id="guests"></div>
+ </div>
+ <h3>내 이야기 세 문장 (직접 쓰기)</h3>
+ <p class="note">"왜 음악교육을 하게 됐어요?", "무슨 악기 해요?"는 거의 반드시 나와요. 한국어로 써도 돼요. 아래 프리토킹에서 영어로 바꿀 수 있어요. 이 기기의 브라우저에만 저장돼요.</p>
+ <div class="free"><textarea id="story" placeholder="예: 바이올린을 해요. 학교에서 아이들이 리듬을 어려워하는 걸 보고 이 연구를 시작했어요."></textarea></div>
+</section>
+
+<section id="free">
+ <h2>프리토킹</h2>
+ <div id="aiOn">
+  <h3>하고 싶은 말을 영어로</h3>
+  <p class="lead">한국어나 서툰 영어로 쓰면 Claude가 말하기 쉬운 영어와 정중한 영어로 바꾸고, 어려운 단어의 발음과 사전 링크를 붙여 줘요. 마음에 드는 문장은 '내 문장'에 저장하세요.</p>
+  <div class="free"><textarea id="frIn" placeholder="예: 만나서 너무 반가워요. 메일로만 연락하다가 이렇게 보니 신기해요."></textarea></div>
+  <div class="row"><button class="btn" id="frGo">영어로 바꾸기</button><button class="btn alt" id="frStory">내 이야기 가져오기</button></div>
+  <div class="res box off" id="frOut"></div>
+  <h3>롤플레이</h3>
+  <p class="lead">상대를 고르고 시작하면 Claude가 그 사람처럼 말을 걸어요. 마이크나 키보드로 답하면 대화를 이어 가면서 내 문장을 더 자연스럽게 고쳐 줘요.</p>
+  <div class="row"><select id="rpWho" class="btn alt" style="max-width:100%"></select><button class="btn" id="rpStart">시작</button><label class="small"><input type="checkbox" id="rpVoice" checked> 상대 말 소리로 듣기</label></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="row"><button class="ic mic" id="rpMic" aria-label="말로 답하기"></button><textarea id="rpIn" rows="2" style="flex:1;min-width:12em;font:16px/1.5 inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder="영어로 답해 보세요. 막히면 한국어로 써도 돼요."></textarea><button class="btn" id="rpSend">보내기</button></div>
+ </div>
+ <div id="aiOff" class="box off"><p style="padding-top:12px">번역·분석·롤플레이는 Claude 안에서 이 연습장을 열었을 때만 돼요. 여기서는 아래 버튼으로 문장을 복사해 Claude 앱에 붙여 넣으세요.</p><div class="free"><textarea id="cpIn" placeholder="하고 싶은 말을 한국어로 쓰세요."></textarea></div><div class="row" style="padding-bottom:12px"><button class="btn" id="cpGo">Claude에 물어볼 문장 복사</button><span class="small" id="cpMsg"></span></div></div>
+</section>
+
+<section id="mine">
+ <h2>내 문장</h2>
+ <p class="lead">프리토킹에서 저장한 문장과, 유튜브나 책에서 마음에 든 표현을 여기에 모아요. 이 기기에만 저장돼요.</p>
+ <div class="addrow row"><input id="addEn" placeholder="영어 문장 직접 추가" style="flex:1;min-width:12em"><button class="btn" id="addGo">추가</button></div>
+ <div class="box" id="mineList"></div>
+</section>
+
+<section id="rescue">
+ <h2>위기 탈출 표현</h2>
+ <p class="lead">못 알아들었을 때 웃고 넘기면 대화가 끊겨요. 다시 물어보는 건 실례가 아니에요. 특히 '내가 이해한 걸로 되묻기'는 어설픈 영어 질문을 받았을 때 가장 쓸모 있어요.</p>
+ <div class="box" id="resc"></div>
+</section>
+
+<section id="terms">
+ <h2>발음·사전</h2>
+ <p class="lead">강세가 있는 부분을 대문자로 적었어요. Cambridge는 영영사전 뜻과 미국·영국 발음을, YouGlish는 그 단어가 실제 유튜브 영상에서 쓰이는 장면을 들려줘요. 국악 용어는 외국인이 처음 듣는 말이니 천천히 말하고 바로 짧게 풀어 주세요.</p>
+ <div style="overflow-x:auto"><table><thead><tr><th></th><th>단어</th><th>소리</th><th>뜻</th><th>사전</th></tr></thead><tbody id="termRows"></tbody></table></div>
+</section>
+
+<section id="video">
+ <h2>영상으로 표현 늘리기</h2>
+ <p class="lead">한 주에 영상 두 개면 충분해요. 하나는 학회 발표, 하나는 학회 네트워킹이나 저녁 대화예요. 영어가 모국어가 아닌 연구자의 발표를 일부러 섞어 들으면 1월 8일에 듣게 될 영어와 가까워요.</p>
+ <div class="box">
+  <div class="ln"><span></span><div><b>검색어</b><div class="ko">poster presentation tips · how to present a research poster · ISME conference presentation · conference networking small talk · academic dinner conversation English</div></div></div>
+  <div class="ln"><span></span><div><b>보는 법</b><div class="ko">유튜브의 '스크립트 표시'를 켜고, 내가 쓸 수 있을 만한 문장 세 개를 골라 위의 '내 문장'에 넣어요. 영상 문장을 그대로 외우기보다 내 연구에 맞게 단어만 바꿔 쓰세요.</div></div></div>
+  <div class="ln"><span></span><div><b>Claude에게</b><div class="ko">고른 문장을 채팅에 붙여 넣으면 내 포스터 설명과 예상 답변에 맞게 다듬어 이 연습장에 넣어 드려요.</div></div></div>
+ </div>
+</section>
+</main>
+<footer>예상 질문의 답은 논문과 포스터에 적힌 사실로만 만들었어요. 받아쓰기 비교는 기계가 알아들은 결과라 실제 발음과 다를 수 있어요. 빠진 단어는 '다시 들어 볼 곳'으로만 보세요.</footer>
+
+<script>
+{
+const ico={
+ v:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4 L10 17 L17 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ spk:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/><path d="M13 7c1.5 1.6 1.5 4.4 0 6M15.5 5c2.8 2.8 2.8 7.2 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ mic:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3" fill="currentColor"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const p30=[
+["Hi, I'm Hanna, a master's student here at SNU.","안녕하세요, 서울대 석사과정 한나예요."],
+["My poster is about rhythm composition in music class.","음악 수업의 리듬 창작에 관한 포스터예요."],
+["Students write a rhythm by hand, check it in an app, and then play it on real percussion.","손으로 쓰고, 앱으로 확인하고, 진짜 타악기로 연주해요."],
+["I built the app myself with generative AI. It's called vibe coding.","앱은 생성형 AI로 직접 만들었어요(바이브 코딩)."],
+["The app plays the rhythm right away, and it tells students when the beats don't add up.","바로 소리로 들려주고, 박이 안 맞으면 알려 줘요."],
+["So students can hear their own mistakes and fix them.","그래서 스스로 실수를 듣고 고쳐요."],
+["Would you like to try it? Here's the QR code.","한번 해 보실래요? QR 코드 여기 있어요."]
+];
+const p90=[
+["Background","Many students can clap a rhythm, but they can't write it down. And a rhythm on paper makes no sound, so they can't check it.","손뼉은 치는데 못 쓴다 + 종이 리듬은 소리가 안 나 확인 불가"],
+["Background","Also, one teacher can't check thirty students' rhythms one by one.","교사 한 명이 서른 명을 다 확인할 수 없음"],
+["Goal","So I designed an app and a lesson model that connect writing, hearing, and playing.","쓰기·듣기·연주를 잇는 앱과 수업 모형"],
+["Principles","There are three design principles: music literacy, metacognition, which means noticing and fixing your own errors, and multisensory learning.","세 원리: 음악 문해력, 메타인지(스스로 알아채고 고치기), 다중감각"],
+["App","The app shows the rhythm in V-shaped notation and in a grid based on Jeongganbo, traditional Korean notation.","V자 기보 + 정간보 격자"],
+["App","It plays the rhythm with janggu or kkwaenggwari sounds, with count-in beats. If a measure has too many beats, it explains why and how to fix it.","장구·꽹과리 소리, 예비박, 오류 원인과 고치는 법 안내"],
+["Review","Nine experts reviewed it. Music education and music theory experts gave it 1.00. Educational technology experts gave it .83, below our cutoff of .90.","전문가 9인: 음악교육·음악이론 1.00, 교육공학 .83(기준 .90 미달)"],
+["Revision","So we revised the design and made a five-stage cycle: create, verify, reflect, refine, and apply. If needed, students go back to the start.","5단계 순환: 창작→검증→성찰→개선→적용, 필요하면 처음으로"],
+["Next step","We haven't tested it in real classrooms yet. That's our next step.","아직 실제 수업 적용은 안 함 → 다음 단계"]
+];
+const qa=[
+{hot:1,q:"So where is the AI in this app?",k:"그래서 이 앱의 어디가 AI예요?",alt:["AI is inside the app? Which part is AI?","You use AI for the feedback, or only for making the app?"],chk:"Do you mean, which part of the app uses AI?",a:["Good question. The AI isn't inside the app. I used generative AI, like Gemini and ChatGPT, to build it.","The app itself checks rhythms with fixed rules, like the number of beats in a measure. The musical judgment stays with students and teachers."],ak:"AI는 앱 안에 없고 개발에 썼다. 앱은 정해진 박자 규칙으로 확인한다. 음악적 판단은 학생과 교사 몫.",w:"제목에 'AI'가 있어서 가장 많이 나올 질문이에요. 논문도 '생성형 AI는 앱 개발에만 활용했다'고 밝혔으니 숨기지 말고 먼저 말하는 게 좋아요."},
+{hot:1,q:"Did you test it with students?",k:"학생들한테 써 봤어요?",alt:["Students already use it? Result is how?","In real class, you tried this one?"],chk:"You mean, did I use it in a real classroom?",a:["Not yet. This is design and development research, so this study focused on the expert review.","Testing it in real classrooms is our next step."],ak:"아직. 설계·개발 연구라 전문가 검토까지. 실제 수업 적용이 다음 단계.",w:"하지 않은 수업 적용을 한 것처럼 말하지 마세요. '아직'이라고 말해도 연구 가치는 그대로예요."},
+{hot:1,q:"Why did the ed-tech experts give a lower score? What did you change?",k:"교육공학 점수는 왜 낮았고, 뭘 고쳤어요?",alt:["Technology expert score is low, why?","Point eight three... this is not enough, right? So what you change?"],chk:"You're asking about the .83 score, right?",a:["They said the roles of the app and the teacher were not clear, and the target learners were too vague.","So we separated the app's functions from class activities, made the error messages explain the cause and the fix, and added a step-by-step tutorial."],ak:"앱과 교사 역할 구분이 불분명, 대상 학습자가 모호 → 역할 구분, 오류 원인·해결 안내, 단계별 튜토리얼 추가."},
+{q:"What age group is it for?",k:"몇 학년 대상이에요?",alt:["For which students? Elementary school?","How old students can use?"],chk:"You mean, which grade is it for?",a:["We first designed it for elementary school.","But after the expert review, we changed the target. Now it's for any learner who needs help with basic note values and rhythm structure."],ak:"처음엔 초등. 검토 후 '기본 음가와 리듬 구조에 도움이 필요한 학습자'로 바꿈."},
+{q:"What is V-shaped notation?",k:"V자 기보가 뭐예요?",alt:["This V mark, what is meaning?"],chk:"You mean these V marks on the poster?",a:["It's a Korean rhythm notation developed by Professor Yang Jongmo.","A quarter note is one V, and an eighth note is half of it, just one slash. So you can see the length of each note."],ak:"양종모 교수의 리듬 표기법. 4분음표는 V 하나, 8분음표는 빗금 하나."},
+{q:"Why did you use Jeongganbo?",k:"왜 정간보를 썼어요?",alt:["The box score is Korean traditional? Why you use it?"],chk:"You mean the grid with boxes?",a:["Jeongganbo is a traditional Korean notation. Each box is one unit of time.","So the grid shows where each note falls in the beat. The music theory experts rated this part the highest."],ak:"한 칸이 시간 한 단위. 음이 박 안 어디에 오는지 보인다. 음악이론 전문가가 가장 높게 평가."},
+{q:"Why write by hand first? Why not use the app directly?",k:"왜 손으로 먼저 써요? 바로 앱에 넣으면 안 돼요?",alt:["Why paper first? App only is enough, no?"],chk:"You mean, why students write on paper before using the app?",a:["Writing by hand makes students think about the beat structure before they see the app's buttons.","But entering the same rhythm twice could be extra work. We need to study that cognitive load in the future."],ak:"버튼을 보기 전에 박 구조를 스스로 생각하게. 다만 두 번 입력하는 부담은 후속 연구 과제."},
+{q:"What is vibe coding?",k:"바이브 코딩이 뭐예요?",alt:["Vibe coding... you can programming?"],chk:"You mean, how I made the app without programming?",a:["It means making software by describing what you want to an AI in plain language.","I'm not a programmer. I explained my teaching ideas, and the AI wrote the code. Then I checked if the results made musical sense."],ak:"말로 설명해 AI가 코드를 쓰게 하는 것. 나는 아이디어를 설명하고 결과의 음악적 타당성을 검토했다."},
+{q:"Does it include Korean jangdan patterns?",k:"국악 장단도 들어 있어요?",alt:["Korean traditional rhythm also possible in this app?"],chk:"You mean traditional Korean rhythm patterns, jangdan?",a:["Not yet. Right now it works with 2/4, 3/4, 4/4, and 6/8.","It has janggu and kkwaenggwari sounds and the Jeongganbo grid, but jangdan patterns would be an interesting next step."],ak:"아직. 2/4·3/4·4/4·6/8 지원. 장구·꽹과리 소리와 정간보 격자는 있지만 장단은 다음 과제.",w:"국악 장단과 서양 박자의 관계는 날카로운 후속 질문이 될 수 있어요. 아는 만큼만 답하고 '좋은 아이디어'로 받으세요."},
+{q:"Who were the experts?",k:"전문가는 누구였어요?",alt:["Nine experts, what kind of people?"],chk:"You mean the nine reviewers?",a:["Nine experts, three in each field: music teachers with graduate training, music theory researchers, and Ph.D. students in educational technology."],ak:"분야별 3인: 대학원 과정의 현직 음악교사, 음악이론 연구자, 교육공학 박사과정."},
+{q:"Can I use it? Does it work on a phone?",k:"써 볼 수 있어요? 폰에서도 돼요?",alt:["I can try now? With smartphone okay?"],chk:"You'd like to try it on your phone?",a:["Of course. You can open it at joo.is/rhythm. Just scan this QR code.","It works best on a computer for now. Mobile support is still in progress."],ak:"joo.is/rhythm, QR. 지금은 PC가 가장 잘 됨, 모바일은 보완 중."}
+];
+const din=[
+["도착 인사",[
+["Good evening, and welcome to SNU! I'm Hanna Oh, the student representative of our music education program.","안녕하세요, 서울대에 오신 걸 환영해요! 음악교육전공 과대표 오한나예요."],
+["I'm so happy to meet you in person. Thank you for coming all the way to Seoul.","직접 만나서 정말 반가워요. 멀리 서울까지 와 주셔서 고마워요."],
+["Please call me Hanna. How should I call you?","한나라고 불러 주세요. 어떻게 불러 드릴까요?"],
+["How was your trip? Is your room here at the Hoam Faculty House comfortable?","오시는 길은 어땠어요? 호암교수회관 방은 편하세요?"],
+["My English isn't perfect, so please bear with me!","영어가 완벽하지 않으니 너그럽게 봐 주세요! (첫 긴장을 푸는 말)"]]],
+["교수님과 함께, 사람 이어 주기",[
+["Let me introduce Professor Lee, the chair of our program.","저희 전공 주임이신 이 교수님을 소개해 드릴게요."],
+["Professor, this is a Ph.D. student from Hiroshima University. She studies how teachers make instruments.","교수님, 이분은 히로시마대 박사과정이고 교사들의 악기 만들기를 연구해요. (이름·학교·주제만 바꿔 쓰기)"],
+["Have you two met? I think you'd have a lot to talk about.","두 분 인사 나누셨어요? 이야기 나눌 게 많으실 것 같아요."],
+["Cheers, everyone! In Korean, we say geonbae.","모두 건배! 한국어로는 '건배'라고 해요."]]],
+["과대표·홈페이지 이야기",[
+["As the student representative, I helped prepare this symposium with my classmates.","과대표로서 동기들과 이번 심포지엄 준비를 도왔어요."],
+["I actually made the symposium website myself, with vibe coding.","심포지엄 홈페이지는 사실 제가 바이브 코딩으로 직접 만들었어요."],
+["I just described what I wanted to an AI, and it wrote the code. I'm not a programmer at all!","원하는 걸 AI에게 말로 설명했고 코드는 AI가 짰어요. 저는 프로그래머가 전혀 아니에요!"],
+["It's the same way I made the app for my poster. I'll show you tomorrow.","제 포스터의 앱도 같은 방식으로 만들었어요. 내일 보여 드릴게요."],
+["If you find any mistakes on the website, please let me know. I can fix them tonight.","홈페이지에서 틀린 곳을 보시면 알려 주세요. 오늘 밤에 고칠 수 있어요."]]],
+["식사 챙기기",[
+["Do you eat spicy food? This one is a little spicy.","매운 거 드세요? 이건 조금 매워요."],
+["Is there anything you don't eat?","못 드시는 음식 있어요?"],
+["In Korea, we usually pour drinks for each other. Let me pour for you.","한국에서는 서로 따라 줘요. 제가 따라 드릴게요."],
+["Please let me know if you need anything during your stay.","머무시는 동안 필요한 거 있으면 말씀해 주세요."]]],
+["대화 이어 가기",[
+["That's interesting. How did you get into that?","재밌네요. 어떻게 그걸 하게 됐어요?"],
+["Really? Tell me more.","정말요? 더 얘기해 주세요."],
+["What about you? What instrument do you play?","당신은요? 무슨 악기 해요?"],
+["Is it similar in Japan? I'm curious.","일본도 비슷해요? 궁금해요."]]],
+["마무리",[
+["Registration starts at 9:30 tomorrow, in Room 401 of Building 12.","내일 등록은 9시 반, 12동 401호예요."],
+["It's really cold these days, so please dress warmly tomorrow.","요즘 정말 추우니 내일 따뜻하게 입으세요."],
+["I'm looking forward to your talk tomorrow.","내일 발표 기대할게요."],
+["It was really nice talking to you. Have a good night!","얘기 즐거웠어요. 편히 쉬세요!"]]]
+];
+const guests=[];
+const resc=[
+["Sorry, could you say that again a bit more slowly?","죄송한데 조금 천천히 다시 말해 줄래요?"],
+["Do you mean the app, or the lesson model?","앱 말씀이에요, 수업 모형 말씀이에요? (내가 이해한 걸로 되묻기)"],
+["That's a great question. I haven't looked into that yet, but I'd like to.","좋은 질문이에요. 아직 살펴보진 못했는데 해 보고 싶어요."],
+["Let me show you on the poster.","포스터로 보여 드릴게요."],
+["How can I put it... Let me think for a second.","뭐라고 하지… 잠깐만 생각해 볼게요."],
+["Could I get your email? I'd like to send you the paper.","이메일 받을 수 있을까요? 논문 보내 드리고 싶어요."],
+["Thank you for stopping by. Enjoy the rest of the symposium!","들러 주셔서 고마워요. 남은 시간 즐기세요!"]
+];
+const terms=[
+["Jeongganbo","JUNG-gahn-bo","전통 기보법, 한 칸 = 시간 한 단위",0],
+["janggu","JAHNG-goo","hourglass-shaped Korean drum",0],
+["kkwaenggwari","KKWAENG-gwa-ree","small Korean gong",0],
+["notation","noh-TAY-shun","기보",1],
+["literacy","LIT-er-uh-see","문해력",1],
+["metacognition","MET-uh-cog-NIH-shun","메타인지",1],
+["scaffolding","SKAF-uhl-ding","비계, 학습 지원",1],
+["percussion","per-KUH-shun","타악기",1],
+["validity","vuh-LID-ih-tee","타당도",1],
+["composition","kom-puh-ZIH-shun","창작",1],
+["cognitive","KOG-nih-tiv","인지의 (cognitive load: 인지 부하)",1],
+["audiation","aw-dee-AY-shun","오디에이션, 마음속으로 듣기",0],
+["representative","rep-ri-ZEN-tuh-tiv","대표 (student representative: 과대표)",1]
+];
+const weeks=[
+["2026-12-08","2026-12-14","1주 · 포스터 설명","30초 버전을 한국어 단서만 보고 말하기. 마이크로 말해서 빨간 단어 줄이기. 발음·사전의 국악 용어 익히기."],
+["2026-12-15","2026-12-21","2주 · 예상 질문","빨간 질문 세 개부터. '다르게 물어볼 때'를 듣고 뜻 맞히기 → 되묻기 → 답하기. 롤플레이 '포스터 방문자' 2회."],
+["2026-12-22","2026-12-28","3주 · 환영 만찬","도착 인사·사람 이어 주기·홈페이지 이야기. '내 이야기 세 문장'을 영어로 바꿔 저장. 롤플레이 '해외 박사과정생'·'교수님' 2회씩."],
+["2026-12-29","2027-01-04","4주 · 실전 리허설","동료 앞에서 포스터 출력물로 90초 설명 + 질문 3개. 휴대폰으로 녹화해 다시 보기. 위기 탈출 표현을 일부러 써 보기."],
+["2027-01-05","2027-01-07","마무리","30초 설명 하루 한 번, 일찍 자기. 7일 만찬은 반갑게 맞고 질문하는 데 집중."]
+];
+const who=[
+["visitor-us","포스터 방문자 (미국 대학원생)","an American graduate student in music education visiting Hanna's poster. You speak natural, fairly fast American English and ask curious, sometimes challenging questions about her research."],
+["visitor-jp","포스터 방문자 (일본 박사과정생)","a Japanese Ph.D. student in music education visiting Hanna's poster. Your English is simple and a little non-native (short phrases, sometimes no articles), polite and curious."],
+["visitor-cn","포스터 방문자 (중국 출신 연구자)","a Chinese music education researcher visiting Hanna's poster. Your English is clear but non-native, direct, and you ask about methods and AI."],
+["dinner-guest","만찬 옆자리 해외 박사과정생","an international Ph.D. presenter staying at the Hoam Faculty House, sitting next to Hanna at the welcome dinner the night before the symposium. You are friendly and a bit jet-lagged; you make small talk about travel, food, Seoul, music and research."],
+["dinner-prof","만찬 자리 교수님 (영어로)","a senior music education professor at the welcome dinner, speaking English with Hanna in front of the international guests. You are warm but formal, and ask about the symposium preparation and the website she vibe-coded."]
+];
+const facts="Facts about Hanna: master's student in music education at Seoul National University and the student representative of her program. She vibe-coded the symposium website. Her poster (Jan 8, 2027): an analog-AI hybrid rhythm composition design. Students notate rhythms by hand, check them in an app she built with generative AI (Gemini, ChatGPT, Antigravity), and perform on real percussion. The app uses V-shaped rhythm notation and a Jeongganbo-based grid, plays janggu/kkwaenggwari sounds with count-in beats, and gives rule-based meter error feedback (the app itself does not use AI). Nine experts reviewed it: music education 1.00, music theory 1.00, educational technology .83 (cutoff .90), then the design was revised into a five-stage cycle. It has not been tested with students yet. The welcome dinner is on Jan 7 at the Hoam Faculty House with professors and international presenters.";
+
+/* day grid */
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const tkey=key(today);
+const done=LS.get('fs-done',{});
+const start=parse('2026-12-07');
+let gh='';
+for(let w=0;w<5;w++){
+ const ws=new Date(start.getFullYear(),start.getMonth(),start.getDate()+w*7);
+ gh+='<div class="wk">'+(ws.getMonth()+1)+'/'+ws.getDate()+'~</div>';
+ for(let i=0;i<7;i++){
+  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+w*7+i);const k=key(d);
+  gh+=(k>='2026-12-08'&&k<='2027-01-07')?'<button class="cell'+(done[k]?' on':'')+(k===tkey?' today':'')+'" data-k="'+k+'" aria-pressed="'+(!!done[k])+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일"><small>'+(d.getDate()===1||k==='2026-12-08'?(d.getMonth()+1)+'/':'')+d.getDate()+'</small>'+ico.v+'</button>':'<span class="cell blank"></span>';
+ }
+}
+const grid=document.getElementById('grid');grid.innerHTML=gh;
+const count=()=>{document.getElementById('dCnt').textContent=Object.keys(done).length};
+grid.addEventListener('click',e=>{const b=e.target.closest('.cell[data-k]');if(!b)return;const k=b.dataset.k;if(done[k])delete done[k];else done[k]=1;b.classList.toggle('on',!!done[k]);b.setAttribute('aria-pressed',!!done[k]);LS.set('fs-done',done);count()});
+count();
+const dd=(s,el)=>{const n=Math.round((parse(s)-today)/86400000);document.getElementById(el).textContent=n>0?'D-'+n:n===0?'오늘':'지남'};
+dd('2027-01-07','dDin');dd('2027-01-08','dSym');
+document.getElementById('weeks').innerHTML=weeks.map(w=>{const a=parse(w[0]),b=parse(w[1]);return '<div class="week"><div class="d">'+(a.getMonth()+1)+'/'+a.getDate()+'–'+(b.getMonth()+1)+'/'+b.getDate()+'</div><div><b>'+w[2]+'</b><br>'+w[3]+'</div></div>'}).join('');
+const cur=weeks.find(w=>tkey>=w[0]&&tkey<=w[1]);
+document.getElementById('todayBox').innerHTML=cur?'<b>오늘 할 일</b> · '+cur[2]+'<br>'+cur[3]:(tkey<weeks[0][0]?'<b>곧 시작</b> · 12월 8일부터 1주 차예요.':'<b>수고했어요</b> · 심포지엄이 끝났어요.');
+
+/* lines */
+const line=(en,ko,opt={})=>'<div class="ln"><div class="btns"><button class="ic" data-say="'+esc(en)+'" aria-label="듣기">'+ico.spk+'</button><button class="ic mic" data-prac="'+esc(en)+'" aria-label="따라 말하기">'+ico.mic+'</button></div><div>'+(opt.tag?'<span class="tag">'+esc(opt.tag)+'</span><br>':'')+'<div class="en'+(opt.nohide?'':' h')+'" tabindex="0">'+esc(en)+'</div>'+(ko?'<div class="ko">'+esc(ko)+'</div>':'')+(opt.extra||'')+'</div></div>';
+document.getElementById('p30').innerHTML=p30.map(l=>line(l[0],l[1])).join('');
+document.getElementById('p90').innerHTML=p90.map(l=>line(l[1],l[2],{tag:l[0]})).join('');
+document.getElementById('qaList').innerHTML=qa.map(x=>'<details><summary><span>'+(x.hot?'<span class="tag" style="color:var(--ver)">먼저 연습</span><br>':'')+'<span class="en">'+esc(x.q)+'</span><span class="ko">'+esc(x.k)+'</span></span></summary>'+
+ '<div class="alt-q"><span class="tag">다르게 물어볼 때 (듣고 뜻 맞히기)</span>'+x.alt.map(a=>line(a,'',{nohide:1})).join('')+'<span class="tag">이렇게 되물어 확인하기</span>'+line(x.chk,'')+'</div>'+
+ (x.w?'<div class="warn">'+esc(x.w)+'</div>':'')+'<span class="tag">답하기</span>'+x.a.map((a,i)=>line(a,i===x.a.length-1?x.ak:'')).join('')+'</details>').join('');
+document.getElementById('dinGroups').innerHTML=din.map(g=>'<h3>'+esc(g[0])+'</h3><div class="box">'+g[1].map(l=>line(l[0],l[1])).join('')+'</div>').join('');
+if(guests.length){document.getElementById('guests').innerHTML=guests.map(g=>'<div class="g"><b>'+esc(g[0])+'</b><div class="ko">'+esc(g[1])+' · '+esc(g[2])+'</div>'+line(g[3],'')+'</div>').join('')}else{document.getElementById('guestWrap').classList.add('off')}
+document.getElementById('resc').innerHTML=resc.map(l=>line(l[0],l[1])).join('');
+document.getElementById('termRows').innerHTML=terms.map(t=>'<tr><td><button class="ic" data-say="'+esc(t[0])+'" aria-label="'+esc(t[0])+' 듣기">'+ico.spk+'</button></td><td><b>'+esc(t[0])+'</b></td><td class="p">'+esc(t[1])+'</td><td>'+esc(t[2])+'</td><td>'+(t[3]?'<a href="https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(t[0])+'" target="_blank" rel="noopener">Cambridge</a>':'')+'<a href="https://youglish.com/pronounce/'+encodeURIComponent(t[0])+'/english" target="_blank" rel="noopener">YouGlish</a></td></tr>').join('');
+
+/* capabilities */
+const C={tts:null,dict:null,sample:null};
+const msg=t=>{document.getElementById('tts').textContent=t||''};
+const voiceSel=document.getElementById('voice'),rateEl=document.getElementById('rate');
+const setv=LS.get('fs-set',{rate:0.9,voice:''});
+rateEl.value=setv.rate;document.getElementById('rateV').textContent=setv.rate;
+rateEl.addEventListener('input',()=>{setv.rate=+rateEl.value;document.getElementById('rateV').textContent=setv.rate;LS.set('fs-set',setv)});
+voiceSel.addEventListener('change',()=>{setv.voice=voiceSel.value;LS.set('fs-set',setv)});
+let bvoices=[];
+const fillVoices=()=>{
+ let opts=[];
+ if(C.tts){opts=[['','기본 목소리'],['buttery','Buttery'],['airy','Airy'],['glassy','Glassy'],['rounded','Rounded']]}
+ else{try{bvoices=speechSynthesis.getVoices()}catch(e){bvoices=[]}
+  const en=bvoices.filter(v=>/^en[-_](US|GB)/i.test(v.lang)).slice(0,6).map(v=>['b:'+v.name,(/GB/i.test(v.lang)?'영국 · ':'미국 · ')+v.name]);
+  const ja=bvoices.find(v=>/^ja/i.test(v.lang)),zh=bvoices.find(v=>/^zh/i.test(v.lang));
+  opts=en.length?en:[['','기기 기본 영어']];
+  if(ja)opts.push(['b:'+ja.name,'일본어 억양 흉내(실험)']);
+  if(zh)opts.push(['b:'+zh.name,'중국어 억양 흉내(실험)']);
+ }
+ voiceSel.innerHTML=opts.map(o=>'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>').join('');
+ if(opts.some(o=>o[0]===setv.voice))voiceSel.value=setv.voice;
+};
+fillVoices();try{speechSynthesis.onvoiceschanged=()=>{if(!C.tts)fillVoices()}}catch(e){}
+const speak=text=>{
+ msg('');
+ if(C.tts){const o={rate:setv.rate,language:'en'};if(voiceSel.value)o.voice=voiceSel.value;C.tts.speak(text,o).catch(e=>{if(e&&e.code==='not_granted')msg('Claude 목소리가 꺼져 있어요.');else if(e&&e.code!=='interrupted'&&e.code!=='viewer_stopped')msg('소리를 낼 수 없었어요 ('+(e&&e.code||'오류')+'). 잠시 뒤 다시 눌러 보세요.')});return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=setv.rate;const v=bvoices.find(x=>'b:'+x.name===voiceSel.value);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';speechSynthesis.speak(u)}catch(e){msg('이 화면에서는 소리를 낼 수 없어요. Claude 안에서 열거나 휴대폰 브라우저로 열어 보세요.')}
+};
+
+/* speech-to-text */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let live=null;
+const stopLive=()=>{if(!live)return;const l=live;live=null;l.btn.classList.remove('live');if(l.kind==='c'){C.dict.stop().catch(()=>{}).finally(()=>l.done&&l.done())}else{try{l.sr.stop()}catch(e){}}};
+const listen=(btn,ta,done)=>{
+ if(live){const same=live.btn===btn;stopLive();if(same)return}
+ if(C.dict){
+  const base=ta.value?ta.value.trim()+' ':'';let fin='';
+  live={kind:'c',btn,ta,done,base,fin:''};btn.classList.add('live');
+  C.dict.start().catch(e=>{btn.classList.remove('live');live=null;msg(e&&e.code==='not_granted'?'마이크 권한이 꺼져 있어요. 키보드로 입력하세요.':'받아쓰기를 시작하지 못했어요. 다시 눌러 보세요.')});
+  return;
+ }
+ if(SR){
+  const sr=new SR();sr.lang='en-US';sr.interimResults=true;sr.continuous=true;
+  const base=ta.value?ta.value.trim()+' ':'';
+  sr.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;ta.value=base+t};
+  sr.onerror=ev=>{msg(ev.error==='not-allowed'?'마이크 권한이 막혀 있어요. 키보드의 마이크로 입력하세요.':'받아쓰기 오류: '+ev.error)};
+  sr.onend=()=>{if(live&&live.sr===sr){live=null;btn.classList.remove('live')}done&&done()};
+  live={kind:'b',btn,ta,done,sr};btn.classList.add('live');
+  try{sr.start()}catch(e){live=null;btn.classList.remove('live')}
+  return;
+ }
+ msg('여기서는 마이크 받아쓰기를 쓸 수 없어요. 칸을 누르고 휴대폰 키보드의 마이크로 말해 넣으세요.');ta.focus();
+};
+const hookDict=d=>{
+ d.onPartial(({text})=>{if(live&&live.kind==='c')live.ta.value=live.base+live.fin+text});
+ d.onFinal(({text})=>{if(live&&live.kind==='c'){live.fin+=text+' ';live.ta.value=live.base+live.fin}});
+ d.onState(({state})=>{if(state==='idle'&&live&&live.kind==='c'){const l=live;live=null;l.btn.classList.remove('live');l.done&&l.done()}});
+};
+
+/* compare */
+const words=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9'.]+/g,' ').replace(/\.(?!\d)/g,' ').split(/\s+/).filter(Boolean);
+const compare=(target,said)=>{
+ const a=words(target),b=words(said),n=a.length,m=b.length;
+ const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const okA=new Array(n).fill(false),okB=new Array(m).fill(false);let i=0,j=0;
+ while(i<n&&j<m){if(a[i]===b[j]){okA[i]=okB[j]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+ const shown=target.split(/\s+/);let k=0;
+ const html=shown.map(w=>{const ws=words(w);if(!ws.length)return esc(w);const ok=ws.map(()=>okA[k++]).every(Boolean);return '<span class="w '+(ok?'ok':'miss')+'">'+esc(w)+'</span>'}).join(' ');
+ const extra=b.filter((w,x)=>!okB[x]);
+ return {html,hit:okA.filter(Boolean).length,n,extra};
+};
+
+/* practice panel */
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-say]');if(s){e.preventDefault();speak(s.dataset.say);return}
+ const p=e.target.closest('[data-prac]');
+ if(p){
+  const host=p.closest('.ln').children[1];let pan=host.querySelector(':scope>.prac');
+  if(!pan){pan=document.createElement('div');pan.className='prac';pan.innerHTML='<textarea aria-label="내가 말한 문장" placeholder="마이크로 말하거나, 키보드 마이크로 입력하세요."></textarea><div class="row"><button class="ic mic" aria-label="말하기 시작/멈춤">'+ico.mic+'</button><button class="btn alt cmp">비교하기</button><button class="btn alt ai'+(C.sample?'':' off')+'">Claude 분석</button></div><div class="res"></div>';host.appendChild(pan);
+   const ta=pan.querySelector('textarea'),res=pan.querySelector('.res'),target=p.dataset.prac;
+   const run=()=>{if(!ta.value.trim())return;const r=compare(target,ta.value);res.innerHTML='<div>'+r.html+'</div><div class="small">목표 문장의 단어 '+r.hit+'/'+r.n+'개가 받아쓰기에 나왔어요.'+(r.extra.length?' 다르게 들린 말: '+esc(r.extra.join(', ')):'')+'</div>'};
+   pan.querySelector('.ic').addEventListener('click',ev=>listen(ev.currentTarget,ta,run));
+   pan.querySelector('.cmp').addEventListener('click',run);
+   pan.querySelector('.ai').addEventListener('click',ev=>analyze(target,ta.value,res,ev.currentTarget));
+   listen(pan.querySelector('.ic'),ta,run);
+  }else{pan.remove()}
+  return;
+ }
+ const en=e.target.closest('body.hide .en.h');if(en)en.classList.toggle('show');
+});
+const hide=document.getElementById('hide');
+hide.addEventListener('change',()=>{document.body.classList.toggle('hide',hide.checked);document.querySelectorAll('.en.show').forEach(x=>x.classList.remove('show'))});
+
+/* Claude analysis */
+const analyze=async(target,said,res,btn)=>{
+ if(!C.sample||!said.trim())return;
+ btn.disabled=true;const out=document.createElement('div');out.className='small';out.textContent='분석 중…';res.appendChild(out);
+ try{
+  const v=await C.sample.json('A Korean learner tried to say a target English sentence aloud. Speech recognition wrote down what it heard. Compare them and coach her in Korean. Do not claim to hear audio; reason only from the transcript differences.\nTarget: '+target+'\nTranscript: '+said+'\nReturn JSON: {"summary_ko": one short Korean sentence, "words": [{"target": word, "heard": what was transcribed or "", "tip_ko": short Korean pronunciation tip}] (max 4, only real mismatches), "natural": a natural English version of what she actually said if it differs in grammar, else ""}',{modelTier:'quick'});
+  let h='<b>'+esc(v.summary_ko||'')+'</b>';
+  if(Array.isArray(v.words)&&v.words.length)h+='<ul style="margin:6px 0;padding-left:20px">'+v.words.map(w=>'<li><b>'+esc(w.target)+'</b>'+(w.heard?' → "'+esc(w.heard)+'"':'')+' · '+esc(w.tip_ko)+'</li>').join('')+'</ul>';
+  if(v.natural)h+='<div>더 자연스럽게: '+esc(v.natural)+'</div>';
+  out.innerHTML=h+'<div class="small">받아쓰기 결과로 추론한 거라 실제 발음과 다를 수 있어요.</div>';
+ }catch(e){out.textContent=e&&e.code==='rate_limited'?'잠시 뒤 다시 눌러 주세요.':'분석하지 못했어요.'}
+ btn.disabled=false;
+};
+
+/* free talk: translate */
+const story=document.getElementById('story');story.value=LS.get('fs-mine','');
+story.addEventListener('input',()=>LS.set('fs-mine',story.value));
+const mine=LS.get('fs-list',[]);
+const renderMine=()=>{const el=document.getElementById('mineList');el.innerHTML=mine.length?mine.map((m,i)=>line(m.en,m.ko||'',{extra:'<div class="row"><button class="btn alt" data-del="'+i+'">지우기</button></div>'})).join(''):'<p class="small" style="padding:12px 0">아직 저장한 문장이 없어요.</p>'};
+renderMine();
+document.getElementById('mineList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;mine.splice(+d.dataset.del,1);LS.set('fs-list',mine);renderMine()});
+const addMine=(en,ko)=>{if(!en||mine.some(m=>m.en===en))return;mine.unshift({en,ko:ko||''});LS.set('fs-list',mine);renderMine()};
+document.getElementById('addGo').addEventListener('click',()=>{const i=document.getElementById('addEn');addMine(i.value.trim(),'');i.value=''});
+document.getElementById('frStory').addEventListener('click',()=>{document.getElementById('frIn').value=story.value});
+document.getElementById('frGo').addEventListener('click',async ev=>{
+ const src=document.getElementById('frIn').value.trim(),out=document.getElementById('frOut');if(!src||!C.sample)return;
+ ev.currentTarget.disabled=true;out.classList.remove('off');out.textContent='바꾸는 중…';
+ try{
+  const v=await C.sample.json('Help a Korean master\'s student in music education say this in English at an international symposium (welcome dinner with professors and international Ph.D. students, or her poster session). '+facts+'\nWhat she wants to say (Korean or rough English): '+src+'\nKeep her meaning; do not add facts she did not say. Return JSON: {"spoken": natural spoken English, short sentences, easy to pronounce, B1-B2, "polite": a slightly more formal version for professors, "ko": back-translation of spoken in Korean, "words": [{"word": a harder word or phrase used, "say": stress guide like rep-ri-ZEN-tuh-tiv, "ko": Korean meaning}] (max 4)}',{modelTier:'default'});
+  out.innerHTML=line(v.spoken||'',v.ko||'',{tag:'말하기 쉽게',nohide:1,extra:'<div class="row"><button class="btn alt" data-save="s">내 문장에 저장</button></div>'})+line(v.polite||'','',{tag:'교수님께 정중하게',nohide:1,extra:'<div class="row"><button class="btn alt" data-save="p">내 문장에 저장</button></div>'})+(Array.isArray(v.words)&&v.words.length?'<div class="chips" style="padding-bottom:12px">'+v.words.map(w=>'<span class="chip"><b>'+esc(w.word)+'</b> '+esc(w.say)+' · '+esc(w.ko)+' <a href="https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(String(w.word).split(' ')[0])+'" target="_blank" rel="noopener">사전</a></span>').join('')+'</div>':'');
+  out.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>{addMine(b.dataset.save==='s'?v.spoken:v.polite,b.dataset.save==='s'?v.ko:src);b.textContent='저장했어요';b.disabled=true}));
+ }catch(e){out.textContent=e&&e.code==='rate_limited'?'잠시 뒤 다시 눌러 주세요.':'바꾸지 못했어요. 다시 눌러 보세요.'}
+ ev.currentTarget.disabled=false;
+});
+
+/* role play */
+const rpWho=document.getElementById('rpWho');rpWho.innerHTML=who.map(w=>'<option value="'+w[0]+'">'+esc(w[1])+'</option>').join('');
+const chat=document.getElementById('chat');let hist=[];
+const bubble=(cls,text,fb)=>{const d=document.createElement('div');d.className='bub '+cls;d.textContent=text;if(fb){const f=document.createElement('span');f.className='fb';f.textContent=fb;d.appendChild(f)}chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d};
+const turn=async()=>{
+ const w=who.find(x=>x[0]===rpWho.value);
+ const conv=hist.map(h=>(h.r==='me'?'Hanna: ':'You: ')+h.t).join('\n');
+ const wait=bubble('them','…');
+ try{
+  const v=await C.sample.json('Role-play for English speaking practice. You are '+w[2]+' '+facts+'\nStay in character, speak in at most two short sentences, and keep the conversation going with one question. Never invent new facts about Hanna; ask instead. Conversation so far:\n'+(conv||'(none yet: you start)')+'\nReturn JSON: {"reply": your next line in English, "fix": a more natural English version of Hanna\'s last line, or "" if it was fine or there is none, "tip_ko": one short Korean tip about her last line, or ""}',{modelTier:'default',cache:false});
+  wait.remove();
+  if(hist.length&&hist[hist.length-1].r==='me'&&(v.fix||v.tip_ko)){const mes=chat.querySelectorAll('.bub.me'),last=mes[mes.length-1];if(last){const f=document.createElement('span');f.className='fb';f.style.color='#dfe5fb';f.textContent=(v.fix?'→ '+v.fix+' ':'')+(v.tip_ko||'');last.appendChild(f)}}
+  bubble('them',v.reply||'');hist.push({r:'them',t:v.reply||''});
+  if(document.getElementById('rpVoice').checked&&v.reply)speak(v.reply);
+ }catch(e){wait.textContent=e&&e.code==='rate_limited'?'잠시 뒤 다시 보내 주세요.':'답을 받지 못했어요. 다시 보내 보세요.'}
+};
+document.getElementById('rpStart').addEventListener('click',()=>{if(!C.sample)return;chat.innerHTML='';hist=[];turn()});
+const send=()=>{const ta=document.getElementById('rpIn');const t=ta.value.trim();if(!t||!C.sample)return;if(live)stopLive();bubble('me',t);hist.push({r:'me',t});ta.value='';turn()};
+document.getElementById('rpSend').addEventListener('click',send);
+document.getElementById('rpIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+const rpMic=document.getElementById('rpMic');rpMic.innerHTML=ico.mic;
+rpMic.addEventListener('click',()=>listen(rpMic,document.getElementById('rpIn'),null));
+
+/* copy fallback */
+document.getElementById('cpGo').addEventListener('click',()=>{const t=document.getElementById('cpIn').value.trim();if(!t)return;const q='학회 환영 만찬과 포스터 발표에서 이 말을 하고 싶어요. 말하기 쉬운 영어와 교수님께 쓸 정중한 영어로 바꾸고, 어려운 단어 발음도 알려 주세요: '+t;navigator.clipboard.writeText(q).then(()=>{document.getElementById('cpMsg').textContent='복사했어요. Claude 앱에 붙여 넣으세요.'}).catch(()=>{document.getElementById('cpMsg').textContent='복사가 막혀 있어요. 직접 선택해 복사하세요.'})});
+
+/* light up Claude features */
+const aiState=on=>{document.getElementById('aiOn').classList.toggle('off',!on);document.getElementById('aiOff').classList.toggle('off',on);document.querySelectorAll('.prac .ai').forEach(b=>b.classList.toggle('off',!on))};
+aiState(false);
+if(window.claude&&typeof window.claude.use==='function'){
+ aiState(true);
+ window.claude.use('tts').then(t=>{C.tts=t;fillVoices()}).catch(()=>{});
+ window.claude.use('dictation').then(d=>{C.dict=d;if(d)hookDict(d)}).catch(()=>{});
+ window.claude.use('sample').then(s=>{C.sample=s;aiState(!!s)}).catch(()=>aiState(false));
+}
+}
+</script>
+</body>
+</html>
