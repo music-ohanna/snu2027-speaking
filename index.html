@@ -138,7 +138,8 @@ footer{padding:28px max(5vw,16px) 48px;max-width:860px;margin:0 auto;font-size:1
  <a href="#plan">계획</a><a href="#pitch">포스터 설명</a><a href="#qa">예상 질문</a><a href="#dinner">환영 만찬</a><a href="#free">프리토킹</a><a href="#mine">내 문장</a><a href="#rescue">위기 탈출</a><a href="#terms">발음·사전</a><a href="#video">영상 활용</a>
 </nav>
 <div class="set">
- <label>목소리 <select id="voice"></select></label>
+ <label>한나 목소리 <select id="voice"></select><button class="ic" id="tryH" aria-label="한나 목소리 들어 보기">▶</button></label>
+ <label>상대 목소리 <select id="voiceP"></select><button class="ic" id="tryP" aria-label="상대 목소리 들어 보기">▶</button></label>
  <label>빠르기 <input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="0.9"><span id="rateV">0.9</span></label>
  <label><input type="checkbox" id="hide"> 영어 가리고 말하기</label>
  <div id="tts" aria-live="polite"></div>
@@ -378,11 +379,11 @@ const cur=weeks.find(w=>tkey>=w[0]&&tkey<=w[1]);
 document.getElementById('todayBox').innerHTML=cur?'<b>오늘 할 일</b> · '+cur[2]+'<br>'+cur[3]:(tkey<weeks[0][0]?'<b>곧 시작</b> · 12월 8일부터 1주 차예요.':'<b>수고했어요</b> · 심포지엄이 끝났어요.');
 
 /* lines */
-const line=(en,ko,opt={})=>'<div class="ln"><div class="btns"><button class="ic" data-say="'+esc(en)+'" aria-label="듣기">'+ico.spk+'</button><button class="ic mic" data-prac="'+esc(en)+'" aria-label="따라 말하기">'+ico.mic+'</button></div><div>'+(opt.tag?'<span class="tag">'+esc(opt.tag)+'</span><br>':'')+'<div class="en'+(opt.nohide?'':' h')+'" tabindex="0">'+esc(en)+'</div>'+(ko?'<div class="ko">'+esc(ko)+'</div>':'')+(opt.extra||'')+'</div></div>';
+const line=(en,ko,opt={})=>'<div class="ln"><div class="btns"><button class="ic" data-say="'+esc(en)+'"'+(opt.p?' data-r="p"':'')+' aria-label="듣기">'+ico.spk+'</button>'+(opt.p?'':'<button class="ic mic" data-prac="'+esc(en)+'" aria-label="따라 말하기">'+ico.mic+'</button>')+'</div><div>'+(opt.tag?'<span class="tag">'+esc(opt.tag)+'</span><br>':'')+'<div class="en'+(opt.nohide?'':' h')+'" tabindex="0">'+esc(en)+'</div>'+(ko?'<div class="ko">'+esc(ko)+'</div>':'')+(opt.extra||'')+'</div></div>';
 document.getElementById('p30').innerHTML=p30.map(l=>line(l[0],l[1])).join('');
 document.getElementById('p90').innerHTML=p90.map(l=>line(l[1],l[2],{tag:l[0]})).join('');
 document.getElementById('qaList').innerHTML=qa.map(x=>'<details><summary><span>'+(x.hot?'<span class="tag" style="color:var(--ver)">먼저 연습</span><br>':'')+'<span class="en">'+esc(x.q)+'</span><span class="ko">'+esc(x.k)+'</span></span></summary>'+
- '<div class="alt-q"><span class="tag">다르게 물어볼 때 (듣고 뜻 맞히기)</span>'+x.alt.map(a=>line(a,'',{nohide:1})).join('')+'<span class="tag">이렇게 되물어 확인하기</span>'+line(x.chk,'')+'</div>'+
+ '<div class="alt-q"><span class="tag">질문 듣기 (상대 목소리)</span>'+line(x.q,'',{nohide:1,p:1})+'<span class="tag">다르게 물어볼 때 (듣고 뜻 맞히기)</span>'+x.alt.map(a=>line(a,'',{nohide:1,p:1})).join('')+'<span class="tag">이렇게 되물어 확인하기</span>'+line(x.chk,'')+'</div>'+
  (x.w?'<div class="warn">'+esc(x.w)+'</div>':'')+'<span class="tag">답하기</span>'+x.a.map((a,i)=>line(a,i===x.a.length-1?x.ak:'')).join('')+'</details>').join('');
 document.getElementById('dinGroups').innerHTML=din.map(g=>'<h3>'+esc(g[0])+'</h3><div class="box">'+g[1].map(l=>line(l[0],l[1])).join('')+'</div>').join('');
 if(guests.length){document.getElementById('guests').innerHTML=guests.map(g=>'<div class="g"><b>'+esc(g[0])+'</b><div class="ko">'+esc(g[1])+' · '+esc(g[2])+'</div>'+line(g[3],'')+'</div>').join('')}else{document.getElementById('guestWrap').classList.add('off')}
@@ -392,30 +393,39 @@ document.getElementById('termRows').innerHTML=terms.map(t=>'<tr><td><button clas
 /* capabilities */
 const C={tts:null,dict:null,sample:null};
 const msg=t=>{document.getElementById('tts').textContent=t||''};
-const voiceSel=document.getElementById('voice'),rateEl=document.getElementById('rate');
-const setv=LS.get('fs-set',{rate:0.9,voice:''});
+const voiceSel=document.getElementById('voice'),voiceP=document.getElementById('voiceP'),rateEl=document.getElementById('rate');
+const setv=Object.assign({rate:0.9,voice:'',pvoice:''},LS.get('fs-set',{}));
 rateEl.value=setv.rate;document.getElementById('rateV').textContent=setv.rate;
 rateEl.addEventListener('input',()=>{setv.rate=+rateEl.value;document.getElementById('rateV').textContent=setv.rate;LS.set('fs-set',setv)});
 voiceSel.addEventListener('change',()=>{setv.voice=voiceSel.value;LS.set('fs-set',setv)});
+voiceP.addEventListener('change',()=>{setv.pvoice=voiceP.value;LS.set('fs-set',setv)});
 let bvoices=[];
+const FEM=/female|woman|samantha|zira|jenny|aria|ava|allison|susan|karen|victoria|serena|kate|libby|sonia|emma|michelle|salli|joanna|kendra|kimberly|ivy|google us english|google uk english female/i;
 const fillVoices=()=>{
- let opts=[];
- if(C.tts){opts=[['','기본 목소리'],['buttery','Buttery'],['airy','Airy'],['glassy','Glassy'],['rounded','Rounded']]}
+ let opts=[],dh='',dp='';
+ if(C.tts){opts=[['','기본 목소리'],['buttery','Buttery'],['airy','Airy'],['glassy','Glassy'],['rounded','Rounded']];dh='airy';dp='rounded'}
  else{try{bvoices=speechSynthesis.getVoices()}catch(e){bvoices=[]}
-  const en=bvoices.filter(v=>/^en[-_](US|GB)/i.test(v.lang)).slice(0,6).map(v=>['b:'+v.name,(/GB/i.test(v.lang)?'영국 · ':'미국 · ')+v.name]);
+  const en=bvoices.filter(v=>/^en[-_](US|GB)/i.test(v.lang)).slice(0,8).map(v=>['b:'+v.name,(FEM.test(v.name)?'여성 · ':'')+(/GB/i.test(v.lang)?'영국 · ':'미국 · ')+v.name]);
   const ja=bvoices.find(v=>/^ja/i.test(v.lang)),zh=bvoices.find(v=>/^zh/i.test(v.lang));
   opts=en.length?en:[['','기기 기본 영어']];
   if(ja)opts.push(['b:'+ja.name,'일본어 억양 흉내(실험)']);
   if(zh)opts.push(['b:'+zh.name,'중국어 억양 흉내(실험)']);
+  const f=bvoices.find(v=>/^en[-_]US/i.test(v.lang)&&FEM.test(v.name));dh=f?'b:'+f.name:(opts[0]||[''])[0];
+  const o=opts.find(x=>x[0]!==dh);dp=o?o[0]:dh;
  }
- voiceSel.innerHTML=opts.map(o=>'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>').join('');
- if(opts.some(o=>o[0]===setv.voice))voiceSel.value=setv.voice;
+ const html=opts.map(o=>'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>').join('');
+ voiceSel.innerHTML=html;voiceP.innerHTML=html;
+ voiceSel.value=opts.some(o=>o[0]===setv.voice)&&setv.voice?setv.voice:dh;
+ voiceP.value=opts.some(o=>o[0]===setv.pvoice)&&setv.pvoice?setv.pvoice:dp;
 };
+document.getElementById('tryH').addEventListener('click',()=>speak("Hi, I'm Hanna. Welcome to SNU!",'h'));
+document.getElementById('tryP').addEventListener('click',()=>speak("Nice to meet you. Can you tell me about your poster?",'p'));
 fillVoices();try{speechSynthesis.onvoiceschanged=()=>{if(!C.tts)fillVoices()}}catch(e){}
-const speak=text=>{
+const speak=(text,r)=>{
  msg('');
- if(C.tts){const o={rate:setv.rate,language:'en'};if(voiceSel.value)o.voice=voiceSel.value;C.tts.speak(text,o).catch(e=>{if(e&&e.code==='not_granted')msg('Claude 목소리가 꺼져 있어요.');else if(e&&e.code!=='interrupted'&&e.code!=='viewer_stopped')msg('소리를 낼 수 없었어요 ('+(e&&e.code||'오류')+'). 잠시 뒤 다시 눌러 보세요.')});return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=setv.rate;const v=bvoices.find(x=>'b:'+x.name===voiceSel.value);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';speechSynthesis.speak(u)}catch(e){msg('이 화면에서는 소리를 낼 수 없어요. Claude 안에서 열거나 휴대폰 브라우저로 열어 보세요.')}
+ const vv=r==='p'?voiceP.value:voiceSel.value;
+ if(C.tts){const o={rate:setv.rate,language:'en'};if(vv)o.voice=vv;C.tts.speak(text,o).catch(e=>{if(e&&e.code==='not_granted')msg('Claude 목소리가 꺼져 있어요.');else if(e&&e.code!=='interrupted'&&e.code!=='viewer_stopped')msg('소리를 낼 수 없었어요 ('+(e&&e.code||'오류')+'). 잠시 뒤 다시 눌러 보세요.')});return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=setv.rate;const v=bvoices.find(x=>'b:'+x.name===vv);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';speechSynthesis.speak(u)}catch(e){msg('이 화면에서는 소리를 낼 수 없어요. Claude 안에서 열거나 휴대폰 브라우저로 열어 보세요.')}
 };
 
 /* speech-to-text */
@@ -464,7 +474,7 @@ const compare=(target,said)=>{
 
 /* practice panel */
 document.addEventListener('click',e=>{
- const s=e.target.closest('[data-say]');if(s){e.preventDefault();speak(s.dataset.say);return}
+ const s=e.target.closest('[data-say]');if(s){e.preventDefault();speak(s.dataset.say,s.dataset.r||'h');return}
  const p=e.target.closest('[data-prac]');
  if(p){
   const host=p.closest('.ln').children[1];let pan=host.querySelector(':scope>.prac');
@@ -531,7 +541,7 @@ const turn=async()=>{
   wait.remove();
   if(hist.length&&hist[hist.length-1].r==='me'&&(v.fix||v.tip_ko)){const mes=chat.querySelectorAll('.bub.me'),last=mes[mes.length-1];if(last){const f=document.createElement('span');f.className='fb';f.style.color='#dfe5fb';f.textContent=(v.fix?'→ '+v.fix+' ':'')+(v.tip_ko||'');last.appendChild(f)}}
   bubble('them',v.reply||'');hist.push({r:'them',t:v.reply||''});
-  if(document.getElementById('rpVoice').checked&&v.reply)speak(v.reply);
+  if(document.getElementById('rpVoice').checked&&v.reply)speak(v.reply,'p');
  }catch(e){wait.textContent=e&&e.code==='rate_limited'?'잠시 뒤 다시 보내 주세요.':'답을 받지 못했어요. 다시 보내 보세요.'}
 };
 document.getElementById('rpStart').addEventListener('click',()=>{if(!C.sample)return;chat.innerHTML='';hist=[];turn()});
