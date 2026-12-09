@@ -278,6 +278,14 @@ main section{padding-top:20px}
  <div id="drBox"></div>
 </section>
 
+<section id="flu" data-tab="talk">
+ <h2>4/3/2 유창성 연습</h2>
+ <p class="lead">같은 포스터 설명을 세 번 말하는데, 매번 시간이 줄어요. 내용은 그대로 두고 더 빨리, 덜 막히게 말하는 연습이에요. 대본은 안 보이고 포스터 순서와 한국어 단서만 보여요. 시간이 모자라면 덜 중요한 부분을 줄여도 돼요. 무엇을 줄였는지도 끝나고 보여 줘요.</p>
+ <div class="row"><label class="small">시간 <select id="flSet" class="btn alt" style="min-height:36px;padding:4px 8px"><option value="120,90,60" selected>2분 → 1분 30초 → 1분 (포스터용)</option><option value="240,180,120">4분 → 3분 → 2분 (원래 방식)</option><option value="90,60,30">1분 30초 → 1분 → 30초</option></select></label><button class="btn" id="flGo">1회차 시작</button></div>
+ <div id="flBox"></div>
+ <details class="vlist"><summary><span>지난 기록 <span class="ko" id="flSum"></span></span></summary><div id="flHist"></div></details>
+</section>
+
 <section id="conv" data-tab="talk">
  <h2>대화 연습</h2>
  <p class="lead">상대가 먼저 말을 걸면, 한국어 뜻을 보고 영어로 답해요. 막히면 '힌트'로 첫 글자를 보고, 그래도 어려우면 '모범 답 듣기'를 눌러요. 질문은 매번 조금씩 바뀌고, 일부러 어설픈 영어로 묻기도 해요.</p>
@@ -992,6 +1000,62 @@ const drShow=()=>{
 const drStart=()=>{dr={list:shuffle(drItems()),i:0,ok:0,tm:null};drShow();drBox.scrollIntoView({block:'start',behavior:'smooth'})};
 document.getElementById('drGo').addEventListener('click',drStart);
 document.getElementById('drBlur').addEventListener('change',e=>{const A=document.getElementById('drA');if(A)A.style.filter='blur('+e.target.value+'px)'});
+
+/* 4/3/2 fluency: same poster talk three times, less time each round */
+const flWho=['처음 온 방문자에게 천천히 다 설명해요.','교수님께 같은 내용을 더 매끄럽게 설명해요.','바쁜 방문자에게 핵심만 빠르게 설명해요.'];
+const flBox=document.getElementById('flBox');
+let fl=null;const flHist=LS.get('fs-432',[]);
+const flFmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const flStop=()=>{if(fl&&fl.tm){clearInterval(fl.tm);fl.tm=null}if(live)stopLive()};
+const FL_FILL=new Set('um uh er erm ah hmm umm uhm'.split(' '));
+/* key words per p90 part (singular form); a part counts as said when 2+ appear */
+const FL_KEY=[['clap','write','paper','sound','check','rhythm'],['teacher','thirty','30','one','check'],['app','lesson','model','connect','writing','hearing','playing'],['principle','literacy','metacognition','multisensory','three'],['v','shaped','jeongganbo','grid','notation'],['janggu','kkwaenggwari','count','beat','explain','fix','measure'],['expert','nine','9','reviewed','review','83','100','cutoff'],['revised','cycle','five','stage','create','verify','reflect','refine','apply'],['tested','test','classroom','yet','next','step']];
+const flMeasure=(said,secs)=>{const w=words(said),fill=w.filter(x=>FL_FILL.has(x)).length,n=w.length-fill;
+ const ws=new Set(w.map(x=>x.replace(/\./g,'').replace(/s$/,'')));
+ const parts=FL_KEY.map(k=>k.filter(x=>ws.has(x)).length>=2);
+ return {n,fill,secs,wpm:secs>0?Math.round(n/(secs/60)):0,parts}};
+const flRenderHist=()=>{
+ document.getElementById('flSum').textContent=flHist.length?flHist.length+'번 함':'';
+ document.getElementById('flHist').innerHTML=flHist.length?'<div style="overflow-x:auto"><table><thead><tr><th>날짜</th><th>1회차</th><th>2회차</th><th>3회차</th></tr></thead><tbody>'+flHist.slice(0,10).map(h=>'<tr><td>'+esc(h.d)+'</td>'+h.r.map(r=>'<td>'+r.wpm+' 단어/분<div class="small">'+r.got+'/'+p90.length+' 부분 · 군말 '+r.fill+'</div></td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="small">아직 기록이 없어요.</p>'};
+const flCues=()=>'<div class="box" style="margin-top:10px">'+p90.map((p,i)=>'<div class="ln"><span></span><div><b>'+(i+1)+'. '+esc(p[0])+'</b><div class="ko">'+esc(p[2])+'</div></div></div>').join('')+'</div>';
+const flSummary=()=>{
+ const R=fl.res;
+ const rows=R.map((r,i)=>'<tr><td>'+(i+1)+'회차 ('+flFmt(fl.set[i])+')</td><td>'+r.wpm+'</td><td>'+r.n+'</td><td>'+r.fill+'</td><td>'+r.parts.filter(Boolean).length+'/'+p90.length+'</td></tr>').join('');
+ const dropped=p90.map((p,i)=>R[0].parts[i]&&!R[R.length-1].parts[i]?p[0]+' ('+p[2]+')':null).filter(Boolean);
+ const up=R.length>1&&R[R.length-1].wpm>R[0].wpm;
+ flBox.innerHTML='<div class="rvc"><b class="big">세 번 끝</b><div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th></th><th>단어/분</th><th>단어 수</th><th>군말</th><th>말한 부분</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<p class="small" style="margin-top:8px">'+(up?'뒤로 갈수록 말이 빨라졌어요. 같은 내용을 반복하면서 덜 막히게 된 거예요.':'속도가 크게 늘지 않았어요. 3회차에서는 문장을 다 말하려 하지 말고, 단서 한 줄을 한 문장으로만 말해 보세요.')+'</p>'+
+  (dropped.length?'<p class="small">1회차에는 말했지만 마지막에 빠진 부분: <b>'+esc(dropped.join(', '))+'</b>. 바쁜 방문자에게는 빼도 되는 부분인지, 꼭 넣어야 하는 부분인지 생각해 보세요. <b>Review</b>(.83)와 <b>Next step</b>(아직 수업 적용 안 함)은 빼지 않는 게 좋아요.</p>':'')+
+  '<p class="small">단어/분은 받아쓰기로 센 값이라 실제와 다를 수 있어요. 같은 기기에서 날마다 비교하는 용도로만 보세요.</p><div class="row"><button class="btn" id="flAgain">처음부터 다시</button></div></div>';
+ document.getElementById('flAgain').addEventListener('click',()=>flStart());
+ const d=new Date();flHist.unshift({d:(d.getMonth()+1)+'/'+d.getDate(),r:R.map(r=>({wpm:r.wpm,fill:r.fill,got:r.parts.filter(Boolean).length}))});flHist.length=Math.min(flHist.length,30);LS.set('fs-432',flHist);flRenderHist();
+};
+const flRound=()=>{
+ flStop();
+ const i=fl.i,T=fl.set[i];
+ flBox.innerHTML='<div class="drq"><div class="row" style="justify-content:space-between;margin:0"><span class="small">'+(i+1)+'회차 / 3 · '+flFmt(T)+'</span><span class="tleft" id="flT">'+flFmt(T)+'</span></div>'+
+  '<div class="q">'+esc(flWho[i])+'</div><div class="timer" id="flBar"><i></i></div>'+
+  '<div class="row" style="margin-top:0"><button class="ic mic" id="flMic" aria-label="말하기 시작/멈춤">'+ico.mic+'</button><button class="btn" id="flStart">말하기 시작</button><button class="btn alt" id="flEnd">다 말했어요</button><button class="btn alt" id="flQuit">그만</button></div>'+
+  '<div class="small">\'말하기 시작\'을 누르면 시간이 가고 마이크가 켜져요. 받아쓰기가 중간에 멈추면 마이크를 다시 눌러요.</div>'+flCues()+
+  '<textarea aria-label="받아쓴 내 설명" style="width:100%;margin-top:10px;font:16px/1.5 inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:70px" placeholder="받아쓴 말이 여기에 들어와요."></textarea><div class="res" id="flRes"></div></div>';
+ const ta=flBox.querySelector('textarea'),mic=document.getElementById('flMic'),bar=document.querySelector('#flBar i'),TL=document.getElementById('flT');
+ let left=T,t0=0,ended=false;
+ mic.addEventListener('click',ev=>listen(ev.currentTarget,ta,null));
+ const end=()=>{if(ended)return;ended=true;flStop();
+  const used=t0?Math.min(T,Math.round((Date.now()-t0)/1000)):T;
+  setTimeout(()=>{const m=flMeasure(ta.value,used);fl.res[i]=m;
+   if(fl.i>=2){flSummary();return}
+   document.getElementById('flRes').innerHTML='<div class="verdict ok">'+(i+1)+'회차 끝</div> <span class="small">'+m.wpm+' 단어/분 · 말한 부분 '+m.parts.filter(Boolean).length+'/'+p90.length+' · 군말 '+m.fill+'</span><div class="small">다음은 '+flFmt(fl.set[i+1])+'이에요. 내용은 줄이지 말고 더 짧게 말해 봐요.</div><div class="row"><button class="btn" id="flNext">'+(i+2)+'회차 시작</button></div>';
+   document.getElementById('flNext').addEventListener('click',()=>{fl.i++;flRound()})},800)};
+ document.getElementById('flStart').addEventListener('click',ev=>{if(t0)return;t0=Date.now();ev.currentTarget.disabled=true;if(!live)listen(mic,ta,null);
+  fl.tm=setInterval(()=>{left--;TL.textContent=flFmt(Math.max(left,0));bar.style.width=(left/T*100)+'%';if(left<=10)document.getElementById('flBar').classList.add('low');if(left<=0){TL.textContent='끝';end()}},1000)});
+ document.getElementById('flEnd').addEventListener('click',end);
+ document.getElementById('flQuit').addEventListener('click',()=>{flStop();fl=null;flBox.innerHTML=''});
+ flBox.scrollIntoView({block:'start',behavior:'smooth'});
+};
+const flStart=()=>{fl={set:document.getElementById('flSet').value.split(',').map(Number),i:0,res:[],tm:null};flRound()};
+document.getElementById('flGo').addEventListener('click',flStart);
+flRenderHist();
 
 /* prompt for other voice AIs */
 const exPrompt=w=>w==='poster'
